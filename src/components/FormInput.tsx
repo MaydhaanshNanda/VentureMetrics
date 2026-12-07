@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import GlassCard from './GlassCard';
 
 interface FormInputProps {
   onSubmit: (name: string, description: string) => void;
@@ -206,11 +207,12 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 80, damping: 15 }}
-        className="w-full p-[1px] rounded-[28px] bg-gradient-to-b from-[#3b82f6]/20 via-[#3b82f6]/5 to-[#3b82f6]/20 shadow-[0_24px_50px_rgba(0,0,0,0.85),_0_0_80px_rgba(59,130,246,0.03)] backdrop-blur-[28px] overflow-hidden"
+        className="w-full p-[1px] rounded-[28px] bg-gradient-to-b from-[#5aa9ff]/25 via-white/5 to-[#5aa9ff]/25 shadow-[0_24px_50px_rgba(0,0,0,0.85),_0_0_80px_rgba(90,169,255,0.08)] backdrop-blur-[28px] overflow-hidden"
       >
-        <div className="bg-gradient-to-b from-[#0a0a0c]/90 to-[#030304]/95 p-6 md:p-10 rounded-[27px] relative overflow-hidden">
-          {/* Subtle reflection overlay */}
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.01] to-white/[0.02] mix-blend-overlay" />
+        <GlassCard 
+          className="bg-gradient-to-b from-[#10151F]/95 to-[#0b0e15]/98 p-6 md:p-10 rounded-[27px] !border-none !shadow-none no-scale"
+          maxTilt={1.5}
+        >
           
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
             {/* Left: Input command panel */}
@@ -224,7 +226,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                 <div 
                   className={`relative rounded-2xl bg-black/45 border transition-all duration-500 flex items-center px-4 py-3.5 ${
                     nameFocused 
-                      ? 'border-[#3b82f6] shadow-[0_0_20px_rgba(59,130,246,0.15),_inset_0_1px_2px_rgba(255,255,255,0.05)]' 
+                      ? 'border-[#5aa9ff]/50 shadow-[0_0_20px_rgba(90,169,255,0.15),_inset_0_1px_2px_rgba(255,255,255,0.05)]' 
                       : 'border-white/5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.02)] hover:border-white/10'
                   }`}
                 >
@@ -232,7 +234,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                     <label 
                       className={`absolute left-0 transition-all duration-300 pointer-events-none text-slate-500 font-sans ${
                         nameFocused || name 
-                          ? 'top-[-8px] text-[10px] text-[#60a5fa] font-semibold uppercase tracking-wider' 
+                          ? 'top-[-8px] text-[10px] text-[#5aa9ff] font-semibold uppercase tracking-wider' 
                           : 'top-1 text-sm'
                       }`}
                     >
@@ -262,7 +264,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                 <div 
                   className={`relative rounded-2xl bg-black/45 border transition-all duration-500 px-4 py-3.5 ${
                     descFocused 
-                      ? 'border-[#3b82f6] shadow-[0_0_20px_rgba(59,130,246,0.15),_inset_0_1px_2px_rgba(255,255,255,0.05)]' 
+                      ? 'border-[#5aa9ff]/50 shadow-[0_0_20px_rgba(90,169,255,0.15),_inset_0_1px_2px_rgba(255,255,255,0.05)]' 
                       : 'border-white/5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.02)] hover:border-white/10'
                   }`}
                 >
@@ -270,7 +272,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                     <label 
                       className={`absolute left-0 transition-all duration-300 pointer-events-none text-slate-500 font-sans ${
                         descFocused || description 
-                          ? 'top-[-8px] text-[10px] text-[#60a5fa] font-semibold uppercase tracking-wider' 
+                          ? 'top-[-8px] text-[10px] text-[#5aa9ff] font-semibold uppercase tracking-wider' 
                           : 'top-1 text-sm'
                       }`}
                     >
@@ -297,13 +299,13 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                     
                     {/* Blinking ChatGPT-style custom caret when active and input is empty */}
                     {descFocused && !description && (
-                      <span className="absolute left-[1px] bottom-1 w-[8px] h-[15px] bg-[#60a5fa] animate-pulse pointer-events-none opacity-80" />
+                      <span className="absolute left-[1px] bottom-1 w-[8px] h-[15px] bg-[#5aa9ff] animate-pulse pointer-events-none opacity-80" />
                     )}
                   </div>
                   
                   <div className="flex justify-between items-center mt-2.5 text-[10px] text-slate-500 select-none">
                     <span>Min. 20 characters required.</span>
-                    <span className={description.trim().length >= 20 ? 'text-[#60a5fa]' : 'text-amber-500/80'}>
+                    <span className={description.trim().length >= 20 ? 'text-[#5aa9ff]' : 'text-amber-500/80'}>
                       {description.length} / 1200 characters
                     </span>
                   </div>
@@ -335,7 +337,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       disabled={isLoading}
                       whileHover={{ scale: 1.03, y: -2 }}
                       whileTap={{ scale: 0.98 }}
-                      className="px-3 py-2.5 rounded-xl bg-white/2 border border-white/5 hover:border-[#3b82f6]/30 text-left text-xs text-slate-300 hover:text-white transition-colors duration-300 cursor-pointer disabled:opacity-50 select-none flex items-center gap-2 hover:bg-gradient-to-tr hover:from-black hover:to-[#0a0f1d] hover:shadow-[0_4px_15px_rgba(59,130,246,0.06)]"
+                      className="px-3 py-2.5 rounded-xl bg-[#10151f]/40 border border-white/5 hover:border-[#5aa9ff]/30 text-left text-xs text-slate-300 hover:text-white transition-colors duration-300 cursor-pointer disabled:opacity-50 select-none flex items-center gap-2 hover:bg-gradient-to-tr hover:from-[#10151f] hover:to-[#151c2a] hover:shadow-[0_4px_15px_rgba(90,169,255,0.06)]"
                     >
                       <span className="font-sans text-[11px] font-medium truncate">{chip.label}</span>
                     </motion.button>
@@ -364,7 +366,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                           setError('');
                         }}
                         whileHover={{ scale: 1.02, y: -1 }}
-                        className="rounded-xl border border-white/5 bg-white/[0.01] p-3.5 cursor-pointer hover:border-[#3b82f6]/20 transition-all duration-300 text-left relative overflow-hidden flex flex-col justify-between hover:bg-gradient-to-b hover:from-white/[0.02] hover:to-transparent"
+                        className="rounded-xl border border-white/5 bg-[#10151f]/20 p-3.5 cursor-pointer hover:border-[#5aa9ff]/25 transition-all duration-300 text-left relative overflow-hidden flex flex-col justify-between hover:bg-gradient-to-b hover:from-[#10151f]/40 hover:to-transparent"
                       >
                         <div className="space-y-1">
                           <p className="text-[11px] text-white font-medium leading-normal tracking-wide">
@@ -384,7 +386,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                             )}
                           </AnimatePresence>
                         </div>
-                        <div className="text-[9px] text-[#60a5fa] mt-3 font-semibold uppercase tracking-wider opacity-60 hover:opacity-100 flex items-center gap-0.5 self-start">
+                        <div className="text-[9px] text-[#5aa9ff] mt-3 font-semibold uppercase tracking-wider opacity-60 hover:opacity-100 flex items-center gap-0.5 self-start">
                           Use Template
                           <ArrowRight className="w-2.5 h-2.5" />
                         </div>
@@ -397,14 +399,14 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
             </div>
 
             {/* Right: Floating AI Analysis preview */}
-            <div className="lg:col-span-4 flex flex-col justify-between p-6 rounded-2xl bg-black/30 border border-white/5 relative overflow-hidden">
+            <div className="lg:col-span-4 flex flex-col justify-between p-6 rounded-2xl bg-[#10151f]/40 border border-white/5 relative overflow-hidden">
               {/* Sci-fi styling glows */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#3b82f6]/5 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[#5aa9ff]/5 rounded-full blur-2xl pointer-events-none" />
               
               <div className="space-y-6">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#60a5fa] animate-pulse" />
+                    <div className="w-2 h-2 rounded-full bg-[#5aa9ff] animate-pulse" />
                     <span className="text-[10px] font-bold tracking-widest text-[#a1a1aa] uppercase font-display">
                       Triage Matrix
                     </span>
@@ -429,7 +431,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       <motion.div 
                         initial={{ opacity: 0, x: -5 }} 
                         animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#60a5fa] font-mono font-medium"
+                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
                       >
                         {analysis.market}
                       </motion.div>
@@ -452,7 +454,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       <motion.div 
                         initial={{ opacity: 0, x: -5 }} 
                         animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#60a5fa] font-mono font-medium"
+                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
                       >
                         {analysis.industry}
                       </motion.div>
@@ -475,7 +477,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       <motion.div 
                         initial={{ opacity: 0, x: -5 }} 
                         animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#60a5fa] font-mono font-medium"
+                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
                       >
                         {analysis.revenueModel}
                       </motion.div>
@@ -498,7 +500,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       <motion.div 
                         initial={{ opacity: 0, x: -5 }} 
                         animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#60a5fa] font-mono font-medium"
+                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
                       >
                         {analysis.businessType}
                       </motion.div>
@@ -521,7 +523,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       <motion.div 
                         initial={{ opacity: 0, x: -5 }} 
                         animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#60a5fa] font-mono font-medium"
+                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
                       >
                         {analysis.audience}
                       </motion.div>
@@ -541,7 +543,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                   whileTap={{ scale: 0.97 }}
                   type="submit"
                   disabled={isLoading}
-                  className="w-full relative group overflow-hidden rounded-xl py-4 bg-[#60a5fa] text-black font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(96,165,250,0.15)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed select-none"
+                  className="w-full relative group overflow-hidden rounded-xl py-4 bg-[#5aa9ff] hover:bg-[#8ab8ff] text-black font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(90,169,255,0.22)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed select-none"
                 >
                   {/* Subtle inner sweep shine */}
                   <div className="absolute inset-0 w-1/2 h-full bg-white/20 transform -skew-x-[25deg] -translate-x-[200%] group-hover:translate-x-[250%] transition-transform duration-1000 ease-out" />
@@ -563,7 +565,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
 
             </div>
           </form>
-        </div>
+        </GlassCard>
       </motion.div>
     </div>
   );

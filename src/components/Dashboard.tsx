@@ -14,6 +14,7 @@ import {
   Compass
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import GlassCard from './GlassCard';
 
 const useCountUp = (target: number, duration: number, trigger: boolean, decimals = 0) => {
   const [count, setCount] = useState(0);
@@ -58,15 +59,13 @@ function ParameterCard({ title, icon, score, analysis }: ParameterCardProps) {
   const displayScore = useCountUp(score, 600, isHovered);
 
   return (
-    <motion.div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      layout
-      transition={{ type: 'spring', stiffness: 260, damping: 25 }}
-      className={`glass-panel rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 cursor-default ${
+    <GlassCard
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={() => setIsHovered(false)}
+      className={`rounded-3xl p-6 flex flex-col justify-between cursor-default transition-all duration-300 ${
         isHovered 
-          ? 'border-blue-500/30 bg-[#0c0c0c]/90 shadow-[0_0_30px_rgba(59,130,246,0.1)]' 
-          : 'border-white/5'
+          ? '!border-blue-500/30 bg-[#0c0c0c]/90' 
+          : ''
       }`}
     >
       <div className="space-y-3">
@@ -145,7 +144,7 @@ function ParameterCard({ title, icon, score, analysis }: ParameterCardProps) {
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </GlassCard>
   );
 }
 
@@ -266,7 +265,7 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
       </div>
 
       {/* Header Profile */}
-      <div className="glass-panel rounded-3xl p-6 md:p-8 relative overflow-hidden text-center">
+      <GlassCard className="rounded-3xl p-6 md:p-8 text-center" maxTilt={1}>
         {/* Glow behind title */}
         <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-white/5 to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="relative space-y-4">
@@ -284,12 +283,12 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
             <span>"{result.summary}"</span>
           </div>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Main Scoring Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Overall Score Circle */}
-        <div className="glass-panel rounded-3xl p-6 flex flex-col items-center justify-center text-center relative">
+        <GlassCard className="rounded-3xl p-6 flex flex-col items-center justify-center text-center">
           <h3 className="text-xs font-bold tracking-widest text-slate-400 uppercase font-display mb-4">
             OVERALL SCORE
           </h3>
@@ -338,7 +337,7 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
           <div className={`mt-4 px-3.5 py-1 rounded-full text-xs font-bold border uppercase tracking-wider ${getScoreColor(result.overallScore)}`}>
             {getScoreText(result.overallScore)}
           </div>
-        </div>
+        </GlassCard>
 
         {/* Market Potential Block */}
         <ParameterCard
@@ -365,7 +364,7 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {result.revenueModels.map((item, idx) => (
-            <div key={idx} className="glass-panel glass-panel-hover rounded-2xl p-5 space-y-3 flex flex-col justify-between shadow-xl">
+            <GlassCard key={idx} className="rounded-2xl p-5 space-y-3 flex flex-col justify-between" maxTilt={3}>
               <div className="space-y-2">
                 <div className="flex justify-between items-start gap-2">
                   <h4 className="font-bold text-slate-200 font-display text-sm leading-snug">{item.model}</h4>
@@ -373,7 +372,7 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
                 </div>
                 <p className="text-xs text-slate-300 font-sans leading-relaxed">{item.description}</p>
               </div>
-            </div>
+            </GlassCard>
           ))}
         </div>
       </div>
@@ -381,7 +380,7 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
       {/* Risks & Competitors Double Column */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Risks Box */}
-        <div className="glass-panel rounded-3xl p-6 md:p-8 space-y-4 shadow-xl">
+        <GlassCard className="rounded-3xl p-6 md:p-8 space-y-4" maxTilt={2}>
           <h2 className="text-lg font-bold font-display tracking-wide uppercase text-slate-400 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-slate-400" />
             MAJOR RISKS & MITIGATIONS
@@ -400,10 +399,10 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
               </div>
             ))}
           </div>
-        </div>
+        </GlassCard>
 
         {/* Competitor Analysis Box */}
-        <div className="glass-panel rounded-3xl p-6 md:p-8 space-y-4 shadow-xl">
+        <GlassCard className="rounded-3xl p-6 md:p-8 space-y-4" maxTilt={2}>
           <h2 className="text-lg font-bold font-display tracking-wide uppercase text-slate-400 flex items-center gap-2">
             <Users className="w-5 h-5 text-slate-400" />
             COMPETITOR ANALYSIS & MOAT
@@ -422,7 +421,7 @@ ${result.competitors.map(c => `- **${c.name}**\n  *Differentiation:* ${c.differe
               </div>
             ))}
           </div>
-        </div>
+        </GlassCard>
       </div>
     </div>
   );

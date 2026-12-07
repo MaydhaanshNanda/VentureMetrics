@@ -3,6 +3,7 @@
 import React from 'react';
 import { EvaluationResult } from '@/types';
 import { History, Trash2, ArrowRight, Award } from 'lucide-react';
+import GlassCard from './GlassCard';
 
 interface HistoryListProps {
   history: EvaluationResult[];
@@ -31,10 +32,12 @@ export default function HistoryList({ history, onSelect, onClear }: HistoryListP
 
       <div className="grid grid-cols-1 gap-3">
         {history.map((item, idx) => (
-          <button
+          <GlassCard
             key={idx}
             onClick={() => onSelect(item)}
-            className="text-left w-full glass-panel glass-panel-hover rounded-2xl p-4 flex items-center justify-between gap-4 cursor-pointer transition-all"
+            role="button"
+            className="text-left w-full rounded-2xl p-4 flex items-center justify-between gap-4 cursor-pointer transition-all"
+            maxTilt={2.5}
           >
             <div className="space-y-1 min-w-0 flex-1">
               <h4 className="font-semibold text-slate-200 font-display text-sm truncate">
@@ -52,7 +55,7 @@ export default function HistoryList({ history, onSelect, onClear }: HistoryListP
               </div>
               <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
             </div>
-          </button>
+            </GlassCard>
         ))}
       </div>
     </div>

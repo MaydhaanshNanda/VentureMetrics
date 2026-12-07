@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #030303;
+  --background: #090B10;
   --foreground: #ffffff;
-  --card-bg: rgba(13, 13, 13, 0.45);
+  --card-bg: #10151F;
   --card-border: rgba(255, 255, 255, 0.08);
   --text-primary: #ffffff;
   --text-secondary: #c9ccd3;
   --text-muted: #8e939d;
   --accent-platinum: #e5e7eb;
-  --accent-blue: #3b82f6;
-  --accent-blue-hover: #60a5fa;
-  --accent-blue-light: #93c5fd;
-  --glow-color: rgba(59, 130, 246, 0.05);
+  --accent-blue: #5AA9FF;
+  --accent-blue-hover: #8AB8FF;
+  --accent-blue-light: #b8dbff;
+  --glow-color: rgba(90, 169, 255, 0.15);
 }
 
 @theme inline {
@@ -35,12 +35,12 @@ body {
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #030303;
+  background: #090b10;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1f1f1f;
+  background: #1a202c;
   border-radius: 9999px;
-  border: 1px solid #030303;
+  border: 1px solid #090b10;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #2b2b2b;
@@ -63,6 +63,95 @@ body {
   border-color: rgba(59, 130, 246, 0.2);
   box-shadow: 0 12px 40px 0 rgba(59, 130, 246, 0.06);
   transform: translateY(-2px);
+}
+
+.premium-glass-card {
+  position: relative;
+  background: var(--card-bg);
+  backdrop-filter: blur(24px) saturate(120%);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  border: 1px solid var(--card-border);
+  box-shadow: 
+    inset 0 1px 0 0 rgba(229, 231, 235, 0.12), /* top light edge */
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.4), /* bottom dark edge */
+    inset 0 10px 20px 0 rgba(255, 255, 255, 0.01), /* subtle interior highlight */
+    0 12px 40px -10px rgba(0, 0, 0, 0.85); /* outer shadow */
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: 
+    perspective(1000px) 
+    rotateX(var(--rotate-x, 0deg)) 
+    rotateY(var(--rotate-y, 0deg)) 
+    translateY(var(--translate-y, 0px)) 
+    translateZ(0);
+  transition: 
+    background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.premium-glass-card:hover {
+  scale: 1.27;
+  border-color: rgba(90, 169, 255, 0.2);
+  background: rgba(20, 27, 41, 0.85);
+  box-shadow: 
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.5),
+    0 20px 50px -12px var(--glow-color),
+    0 30px 60px -15px rgba(0, 0, 0, 0.95);
+}
+
+.premium-glass-card.no-scale:hover {
+  scale: 1;
+}
+
+
+.ambient-specular {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    120deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.035) 40%,
+    rgba(229, 231, 235, 0.05) 50%,
+    rgba(96, 165, 250, 0.02) 60%,
+    transparent 70%
+  );
+  background-size: 300% 300%;
+  mix-blend-mode: screen;
+  animation: ambient-shimmer 15s ease infinite alternate;
+}
+
+@keyframes ambient-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.reflection-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+  opacity: var(--reflection-intensity, 0);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    450px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(229, 231, 235, 0.04) 30%,
+    rgba(96, 165, 250, 0.015) 60%,
+    transparent 100%
+  );
 }
 
 .glass-input {
