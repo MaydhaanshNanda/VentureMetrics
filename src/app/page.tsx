@@ -7,7 +7,6 @@ import Dashboard from '@/components/Dashboard';
 import HistoryList from '@/components/HistoryList';
 import InteractiveDashboardMockup from '@/components/InteractiveDashboardMockup';
 import GlassCard from '@/components/GlassCard';
-import DotField from '@/components/DotField';
 
 import { evaluateStartupAction } from './actions';
 import { EvaluationResult } from '@/types';
@@ -224,21 +223,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1 min-h-screen relative overflow-hidden bg-black text-slate-100 selection:bg-white/20 selection:text-white">
-      {/* DotField background */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <DotField
-          dotRadius={2}
-          dotSpacing={14}
-          bulgeStrength={80}
-          glowRadius={160}
-          sparkle={false}
-          waveAmplitude={0}
-          gradientFrom="rgba(168, 85, 247, 0.75)"
-          gradientTo="rgba(180, 151, 207, 0.65)"
-          glowColor="#120F17"
-        />
-      </div>
-
       {/* Mouse Follow Spotlight */}
       <div
         className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 opacity-60"
