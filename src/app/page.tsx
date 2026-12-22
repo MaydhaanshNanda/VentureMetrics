@@ -5,7 +5,6 @@ import FormInput from '@/components/FormInput';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import Dashboard from '@/components/Dashboard';
 import HistoryList from '@/components/HistoryList';
-import InteractiveDashboardMockup from '@/components/InteractiveDashboardMockup';
 import GlassCard from '@/components/GlassCard';
 
 import { evaluateStartupAction } from './actions';
@@ -223,6 +222,17 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1 min-h-screen relative overflow-hidden bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+      {/* Hero Background Image */}
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <img
+          src="/Hero.webp"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+      </div>
+
       {/* Mouse Follow Spotlight */}
       <div
         className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 opacity-60"
@@ -232,10 +242,7 @@ export default function Home() {
       />
 
       {/* Sticky Navbar */}
-      <header className={`w-full sticky top-0 z-50 transition-all duration-300 border-b border-white/5 ${isScrolled
-          ? 'py-3.5 bg-black/85 backdrop-blur-2xl shadow-[0_4px_30px_rgba(0,0,0,0.8)]'
-          : 'py-5 bg-transparent backdrop-blur-md'
-        }`}>
+      <header className={`w-full sticky top-0 z-50 transition-all duration-300 border-b border-white/5 bg-transparent ${isScrolled ? 'py-3.5' : 'py-5'}`}>
         <GlassCard maxTilt={0} maxDistance={450} className="w-full h-full !bg-transparent !border-none !shadow-none no-scale">
           <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -298,81 +305,8 @@ export default function Home() {
               initial="hidden"
               animate="visible"
               exit="hidden"
-              className="space-y-28 md:space-y-36"
+              className="space-y-28 md:space-y-36 pt-[70vh]"
             >
-              {/* Hero Section Grid */}
-              <motion.div
-                variants={containerVariants}
-                className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center"
-              >
-                {/* Hero Text */}
-                <div className="space-y-6 text-left">
-                  {/* Title Area */}
-
-                  {/* Headline */}
-                  <motion.h1
-                    variants={itemVariants}
-                    className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] font-display text-white"
-                  >
-                    Know your{" "}
-                    <span
-                      className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 font-extrabold"
-                      style={{ textShadow: '0 0 15px rgba(59, 130, 246, 0.35)' }}
-                    >
-                      startup's
-                    </span>{" "}
-                    <span
-                      className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 font-extrabold"
-                      style={{ textShadow: '0 0 15px rgba(52, 211, 153, 0.25)' }}
-                    >
-                      potential
-                    </span>
-                    ,{" "}
-                    <span
-                      className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-orange-400 font-extrabold"
-                      style={{ textShadow: '0 0 15px rgba(244, 63, 94, 0.25)' }}
-                    >
-                      risks
-                    </span>
-                    , and{" "}
-                    <span
-                      className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 font-extrabold"
-                      style={{ textShadow: '0 0 15px rgba(52, 211, 153, 0.25)' }}
-                    >
-                      opportunities
-                    </span>{" "}
-                    before you build.
-                  </motion.h1>
-
-                  {/* Buttons */}
-                  <motion.div variants={itemVariants} className="flex flex-wrap gap-4 mt-16">
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={handleScrollToForm}
-                      className="px-8 py-4 rounded-xl glass-button-primary shine-sweep-hover text-base font-semibold cursor-pointer flex items-center gap-3 transition-all duration-300"
-                    >
-                      Validate My Idea
-                      <ArrowRight className="w-5 h-5 text-black" />
-                    </motion.button>
-                  </motion.div>
-                </div>
-
-                {/* Hero Visual Mockup with Cursor Parallax */}
-                <motion.div
-                  variants={itemVariants}
-                  className="relative flex justify-center lg:justify-end"
-                  style={{
-                    transform: `translate(${parallaxX}px, ${parallaxY}px)`,
-                    transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
-                  }}
-                >
-                  <InteractiveDashboardMockup />
-                </motion.div>
-              </motion.div>
-
-
-
               {/* Error Banner */}
               {error && (
                 <motion.div
