@@ -230,7 +230,7 @@ export default function Home() {
           aria-hidden="true"
           className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-0 bg-black/25" />
       </div>
 
       {/* Mouse Follow Spotlight */}
@@ -311,7 +311,7 @@ export default function Home() {
               <div className="min-h-[70vh] flex flex-col items-center justify-center text-center select-none px-4">
                 <h1 className="flex flex-col items-center">
                   <span
-                    className="text-8xl sm:text-[9rem] md:text-[13rem] lg:text-[16rem] leading-[0.75] tracking-normal"
+                    className="text-8xl sm:text-[8.5rem] md:text-[11.5rem] lg:text-[13.5rem] leading-[0.7] tracking-normal -mb-6 sm:-mb-8 md:-mb-12 lg:-mb-14 relative z-10"
                     style={{
                       fontFamily: 'var(--font-corinthia), cursive',
                       color: '#D8C78E',
