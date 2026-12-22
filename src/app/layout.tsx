@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter, Pinyon_Script } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Corinthia } from "next/font/google";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import "./globals.css";
 
@@ -13,9 +13,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-const pinyonScript = Pinyon_Script({
-  variable: "--font-pinyon",
-  weight: "400",
+const corinthia = Corinthia({
+  variable: "--font-corinthia",
+  weight: ["400", "700"],
   subsets: ["latin"],
 });
 
@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${plusJakartaSans.variable} ${pinyonScript.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${plusJakartaSans.variable} ${corinthia.variable} h-full antialiased dark`}
       style={{ colorScheme: 'dark' }}
     >
       <body className="min-h-full flex flex-col bg-[#05070f] text-slate-100 selection:bg-violet-500/30 selection:text-violet-200">

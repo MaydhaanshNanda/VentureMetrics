@@ -311,8 +311,9 @@ export default function Home() {
               <div className="min-h-[70vh] flex flex-col items-center justify-center text-center select-none px-4">
                 <h1 className="flex flex-col items-center">
                   <span
-                    className="font-tempting text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] leading-[0.85] tracking-normal"
+                    className="text-8xl sm:text-[9rem] md:text-[13rem] lg:text-[16rem] leading-[0.75] tracking-normal"
                     style={{
+                      fontFamily: 'var(--font-corinthia), cursive',
                       color: '#D8C78E',
                       textShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
                     }}
