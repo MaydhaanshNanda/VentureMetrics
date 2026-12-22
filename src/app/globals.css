@@ -20,6 +20,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
+  --font-script: var(--font-script);
+  --font-hero-sans: var(--font-hero-sans);
 }
 
 body {
