@@ -311,7 +311,7 @@ export default function Home() {
               <div className="min-h-[70vh] flex flex-col items-center justify-center text-center select-none px-4">
                 <h1 className="flex flex-col items-center">
                   <span
-                    className="font-script text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] leading-[0.85] tracking-normal"
+                    className="font-tempting text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] leading-[0.85] tracking-normal"
                     style={{
                       color: '#D8C78E',
                       textShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
@@ -320,7 +320,7 @@ export default function Home() {
                     Venture
                   </span>
                   <span
-                    className="font-hero-sans font-extrabold text-7xl sm:text-8xl md:text-[9rem] lg:text-[11.5rem] leading-[0.9] tracking-[-0.02em] -mt-1 md:-mt-2"
+                    className="font-sans font-extrabold text-7xl sm:text-8xl md:text-[9rem] lg:text-[11.5rem] leading-[0.9] tracking-[-0.03em] -mt-1 md:-mt-2"
                     style={{
                       color: '#F7F7F7',
                       textShadow: '0 6px 20px rgba(0, 0, 0, 0.32)',

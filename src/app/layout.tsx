@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter, Great_Vibes, Poppins } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Pinyon_Script } from "next/font/google";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import "./globals.css";
 
@@ -13,15 +13,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-const greatVibes = Great_Vibes({
-  variable: "--font-script",
+const pinyonScript = Pinyon_Script({
+  variable: "--font-pinyon",
   weight: "400",
-  subsets: ["latin"],
-});
-
-const poppins = Poppins({
-  variable: "--font-hero-sans",
-  weight: ["700", "800"],
   subsets: ["latin"],
 });
 
@@ -44,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${plusJakartaSans.variable} ${greatVibes.variable} ${poppins.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${plusJakartaSans.variable} ${pinyonScript.variable} h-full antialiased dark`}
       style={{ colorScheme: 'dark' }}
     >
       <body className="min-h-full flex flex-col bg-[#05070f] text-slate-100 selection:bg-violet-500/30 selection:text-violet-200">
