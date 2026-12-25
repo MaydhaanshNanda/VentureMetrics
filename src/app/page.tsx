@@ -6,6 +6,8 @@ import LoadingSkeleton from '@/components/LoadingSkeleton';
 import Dashboard from '@/components/Dashboard';
 import HistoryList from '@/components/HistoryList';
 import GlassCard from '@/components/GlassCard';
+import IntroLoader from '@/components/IntroLoader';
+import TechText from '@/components/TechText';
 
 import { evaluateStartupAction } from './actions';
 import { EvaluationResult } from '@/types';
@@ -222,6 +224,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1 min-h-screen relative overflow-hidden bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+      <IntroLoader />
       {/* Hero Background Image */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <img
@@ -320,15 +323,24 @@ export default function Home() {
                   >
                     Venture
                   </span>
-                  <span
-                    className="font-sans font-extrabold text-7xl sm:text-8xl md:text-[9rem] lg:text-[11.5rem] leading-[0.9] tracking-[-0.03em] -mt-1 md:-mt-2"
-                    style={{
-                      color: '#F7F7F7',
-                      textShadow: '0 6px 20px rgba(0, 0, 0, 0.32)',
-                    }}
-                  >
-                    Metrics
-                  </span>
+                  <div className="w-[min(92vw,760px)] h-[160px] sm:h-[200px] md:h-[240px] relative">
+                    <TechText
+                      text="Metrics"
+                      fontWeight={800}
+                      fontSize={180}
+                      color="#F7F7F7"
+                      accentColor="#D8C78E"
+                      reveal="letter"
+                      dashLength={4}
+                      dashGap={2}
+                      specks={15}
+                      intro="none"
+                      introDuration={2}
+                      clickKick
+                      guides={false}
+                      className="font-sans"
+                    />
+                  </div>
                 </h1>
               </div>
 
