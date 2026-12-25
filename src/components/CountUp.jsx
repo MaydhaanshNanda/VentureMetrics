@@ -124,19 +124,19 @@ export default function CountUp({
   delay = 0,
   duration = 2,
   className = '',
-  style,
+  style = /** @type {import('react').CSSProperties | undefined} */ (undefined),
   startWhen = true,
   separator = '',
   prefix = '',
   suffix = '',
   mode = 'count',
   easing = 'easeOut',
-  decimals,
+  decimals = /** @type {number | undefined} */ (undefined),
   format = 'standard',
   trigger = 'view',
   replayOnHover = false,
-  onStart,
-  onEnd
+  onStart = /** @type {(() => void) | undefined} */ (undefined),
+  onEnd = /** @type {(() => void) | undefined} */ (undefined)
 }) {
   const ref = useRef(null);
   const textRef = useRef(null);

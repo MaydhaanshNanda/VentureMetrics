@@ -61,7 +61,7 @@ const TechText = ({
   introDuration = 2,
   guides = false,
   className = '',
-  style
+  style = /** @type {import('react').CSSProperties | undefined} */ (undefined)
 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);

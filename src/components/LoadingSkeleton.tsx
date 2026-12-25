@@ -61,7 +61,7 @@ export default function LoadingSkeleton({ startupName }: LoadingSkeletonProps) {
 
       <div className="space-y-3">
         <h2 className="text-xl md:text-2xl font-bold font-display tracking-tight text-white">
-          Venture Analyst Triage: <span className="text-[#60a5fa]">"{startupName}"</span>
+          Venture Analyst Triage: <span className="text-[#60a5fa]">&ldquo;{startupName}&rdquo;</span>
         </h2>
         <p className="text-xs md:text-sm text-[#a1a1aa] max-w-md mx-auto font-sans leading-relaxed">
           The AI engine is conducting multi-dimensional analysis on market potential, risk, scale, and moats.

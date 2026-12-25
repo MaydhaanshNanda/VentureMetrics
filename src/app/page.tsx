@@ -244,61 +244,6 @@ export default function Home() {
         }}
       />
 
-      {/* Sticky Navbar */}
-      <header className={`w-full sticky top-0 z-50 transition-all duration-300 border-b border-white/5 bg-transparent ${isScrolled ? 'py-3.5' : 'py-5'}`}>
-        <GlassCard maxTilt={0} maxDistance={450} className="w-full h-full !bg-transparent !border-none !shadow-none no-scale">
-          <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2.5 cursor-pointer select-none" onClick={handleReset}>
-                <div className="w-8.5 h-8.5 rounded-xl bg-white border border-white/10 flex items-center justify-center shadow-lg">
-                  <Sparkles className="w-4.5 h-4.5 text-black" />
-                </div>
-                <span className="font-display font-extrabold tracking-tight text-white text-base">
-                  Venture<span className="text-slate-400">Metrics</span>
-                </span>
-              </div>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-medium bg-blue-500/10 text-[#60a5fa] border border-blue-500/20 tracking-wider font-mono">
-                AI ENGINE: GEMINI 3.5
-              </span>
-            </div>
-
-            <nav className="hidden md:flex items-center gap-9 text-xs font-semibold tracking-wider uppercase text-slate-400">
-              <a href="#features" className="hover:text-white transition-colors">Features</a>
-              <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
-              <a href="#examples" className="hover:text-white transition-colors">Examples</a>
-              <a href="#blog" className="hover:text-white transition-colors">Blog</a>
-            </nav>
-
-            <div className="flex items-center gap-4">
-              {!isSignedIn ? (
-                <>
-                  <SignInButton mode="modal">
-                    <button className="hidden sm:inline text-xs font-semibold tracking-wider uppercase text-slate-400 hover:text-white transition-colors cursor-pointer">
-                      Sign In
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button
-                      className="px-4 py-2 text-xs font-semibold rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/25 text-white transition-all duration-200 cursor-pointer"
-                    >
-                      Get Started
-                    </button>
-                  </SignUpButton>
-                </>
-              ) : (
-                <UserButton
-                  appearance={{
-                    elements: {
-                      userButtonAvatarBox: "w-8 h-8 rounded-xl border border-white/10",
-                    }
-                  }}
-                />
-              )}
-            </div>
-          </div>
-        </GlassCard>
-      </header>
-
       {/* Main Container */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 md:py-12 flex flex-col justify-center relative z-10">
         <AnimatePresence mode="wait">

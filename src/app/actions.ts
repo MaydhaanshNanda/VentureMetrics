@@ -118,14 +118,15 @@ export async function evaluateStartupAction(name: string, description: string): 
           contents: prompt,
           config: {
             responseMimeType: 'application/json',
-            responseSchema: schema as any,
+            responseSchema: schema as never,
           },
         });
         if (response && response.text) {
           break;
         }
-      } catch (err: any) {
-        console.warn(`Model ${model} failed or is currently busy:`, err.message || err);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`Model ${model} failed or is currently busy:`, msg);
         lastError = err;
       }
     }
@@ -139,11 +140,11 @@ export async function evaluateStartupAction(name: string, description: string): 
       success: true,
       data,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error evaluating startup:', error);
     return {
       success: false,
-      error: error.message || 'An error occurred during evaluation. Please try again.',
+      error: error instanceof Error ? error.message : 'An error occurred during evaluation. Please try again.',
     };
   }
 }
