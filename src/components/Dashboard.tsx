@@ -199,9 +199,33 @@ ${result.majorRisks.map((r) => `- **${r.risk}** (Impact: ${r.impact})\n  *Mitiga
 ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.differentiation}`).join('\n')}
 `;
 
-    navigator.clipboard.writeText(markdown);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const markCopied = () => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    };
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(markdown)
+        .then(markCopied)
+        .catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = markdown;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch {
+            // ignore
+          }
+          document.body.removeChild(ta);
+          markCopied();
+        });
+    } else {
+      markCopied();
+    }
   };
 
   const getScoreColor = (score: number) => {
