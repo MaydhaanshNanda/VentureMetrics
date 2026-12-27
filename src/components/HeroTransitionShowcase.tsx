@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -11,7 +11,7 @@ import {
 } from 'framer-motion';
 import TechText from './TechText';
 
-type VariantId = 2 | 5 | 6 | 7 | 9;
+type VariantId = 2 | 5 | 6 | 7 | 9 | 11;
 
 const VARIANTS: { id: VariantId; label: string }[] = [
   { id: 2, label: 'Inset Shrink' },
@@ -19,7 +19,12 @@ const VARIANTS: { id: VariantId; label: string }[] = [
   { id: 6, label: 'Camera Iris' },
   { id: 7, label: 'Louver Blinds' },
   { id: 9, label: 'Blur Dissolve' },
+  { id: 11, label: 'Hand Push' },
 ];
+
+const HAND_PUSH_TOTAL_FRAMES = 96;
+const getHandPushFrameSrc = (index: number) =>
+  `/hero-frames/frame_${String(index + 1).padStart(4, '0')}.jpg`;
 
 const SPRING_CFG = { stiffness: 120, damping: 24, mass: 0.25 };
 
@@ -399,12 +404,159 @@ function BlurDissolve({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* Variant 11: Realistic Hand Push-Off (60fps Canvas Frame Scrub) */
+function HandPushScrub({ children }: { children: React.ReactNode }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imagesRef = useRef<(HTMLImageElement | null)[]>(
+    Array(HAND_PUSH_TOTAL_FRAMES).fill(null)
+  );
+  const currentFrameRef = useRef(0);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+
+  const titleX = useTransform(smooth, [0.18, 0.72], reduced ? ['0%', '0%'] : ['0%', '-95%']);
+  const titleOpacity = useTransform(smooth, [0, 0.42, 0.68], [1, 1, 0]);
+  const endFadeOpacity = useTransform(smooth, [0.84, 0.98], [0, 1]);
+
+  const drawFrame = useCallback((frameIndex: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let img = imagesRef.current[frameIndex];
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      for (let i = frameIndex - 1; i >= 0; i--) {
+        const candidate = imagesRef.current[i];
+        if (candidate && candidate.complete && candidate.naturalWidth > 0) {
+          img = candidate;
+          break;
+        }
+      }
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const displayW = canvas.clientWidth || window.innerWidth;
+    const displayH = canvas.clientHeight || window.innerHeight;
+    const targetW = Math.round(displayW * dpr);
+    const targetH = Math.round(displayH * dpr);
+
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const canvasRatio = targetW / targetH;
+    let drawW = targetW;
+    let drawH = targetH;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (canvasRatio > imgRatio) {
+      drawH = targetW / imgRatio;
+      offsetY = (targetH - drawH) / 2;
+    } else {
+      drawW = targetH * imgRatio;
+      offsetX = (targetW - drawW) / 2;
+    }
+
+    ctx.clearRect(0, 0, targetW, targetH);
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    for (let i = 0; i < HAND_PUSH_TOTAL_FRAMES; i++) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = getHandPushFrameSrc(i);
+      img.onload = () => {
+        if (cancelled) return;
+        imagesRef.current[i] = img;
+        if (i === currentFrameRef.current) {
+          drawFrame(i);
+        }
+      };
+    }
+
+    const handleResize = () => drawFrame(currentFrameRef.current);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [drawFrame]);
+
+  useMotionValueEvent(smooth, 'change', (latest) => {
+    setDone(latest > 0.9);
+    const t = Math.max(0, Math.min(1, latest / 0.9));
+    const nextFrame = reduced
+      ? latest > 0.5
+        ? HAND_PUSH_TOTAL_FRAMES - 1
+        : 0
+      : Math.min(HAND_PUSH_TOTAL_FRAMES - 1, Math.floor(t * HAND_PUSH_TOTAL_FRAMES));
+
+    if (nextFrame !== currentFrameRef.current) {
+      currentFrameRef.current = nextFrame;
+      requestAnimationFrame(() => drawFrame(nextFrame));
+    }
+  });
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={containerRef} className="relative h-[240vh] w-full">
+        <div
+          className={`sticky top-0 h-screen w-full overflow-hidden bg-[#050507] ${
+            done ? 'pointer-events-none' : ''
+          }`}
+        >
+          <img
+            src="/Hero.webp"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full block"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-black/25" />
+
+          <motion.div
+            style={{ x: titleX, opacity: titleOpacity }}
+            className="absolute inset-0 z-20 flex items-center justify-center select-none px-4 will-change-transform"
+          >
+            <HeroTitle />
+          </motion.div>
+
+          <motion.div
+            style={{ opacity: endFadeOpacity }}
+            className="pointer-events-none absolute inset-0 z-30 bg-[#050507]"
+          />
+        </div>
+      </div>
+
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
 export default function HeroTransitionShowcase({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [variant, setVariant] = useState<VariantId>(2);
+  const [variant, setVariant] = useState<VariantId>(11);
   const activeMeta = VARIANTS.find((v) => v.id === variant)!;
 
   const handleSelect = (id: VariantId) => {
@@ -419,8 +571,9 @@ export default function HeroTransitionShowcase({
       {variant === 6 && <CameraIris>{children}</CameraIris>}
       {variant === 7 && <LouverBlinds>{children}</LouverBlinds>}
       {variant === 9 && <BlurDissolve>{children}</BlurDissolve>}
+      {variant === 11 && <HandPushScrub>{children}</HandPushScrub>}
 
-      {/* Temporary Floating Preview Switcher (2, 5, 6, 7, 9) */}
+      {/* Temporary Floating Preview Switcher (2, 5, 6, 7, 9, 11) */}
       <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-black/80 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.75)]">
         <span className="text-[11px] font-mono text-slate-400 pl-1">
           Hero FX:
