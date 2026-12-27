@@ -1,0 +1,177 @@
+[
+  {
+    "id": "real-01",
+    "group": "accurate_real",
+    "startupName": "Stripe",
+    "startupDescription": "Stripe provides payment processing APIs and financial infrastructure for internet businesses, competing with Adyen and PayPal while charging a percentage plus fixed fee per card transaction.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-02",
+    "group": "accurate_real",
+    "startupName": "Linear",
+    "startupDescription": "Linear builds an issue tracking and project management tool for software teams that competes with Jira and Asana, monetizing via per-seat SaaS subscriptions.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-03",
+    "group": "accurate_real",
+    "startupName": "Vercel",
+    "startupDescription": "Vercel is a frontend cloud platform created by the makers of Next.js, competing with Netlify and Cloudflare Pages through usage-based hosting and enterprise plans.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-04",
+    "group": "accurate_real",
+    "startupName": "Figma",
+    "startupDescription": "Figma is a collaborative browser-based UI design platform competing with Adobe XD and Sketch, generating revenue through tiered per-editor SaaS subscriptions.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-05",
+    "group": "accurate_real",
+    "startupName": "Shopify",
+    "startupDescription": "Shopify offers an e-commerce platform allowing merchants to create online stores and accept payments, competing with WooCommerce and BigCommerce via subscriptions and payment fees.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-06",
+    "group": "accurate_real",
+    "startupName": "Datadog",
+    "startupDescription": "Datadog provides cloud-scale monitoring, logging, and observability for infrastructure and applications, competing with New Relic and Splunk via usage-based pricing.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-07",
+    "group": "accurate_real",
+    "startupName": "Notion",
+    "startupDescription": "Notion combines notes, wikis, databases, and project management in one workspace, competing with Confluence and Coda using freemium per-seat subscriptions.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-08",
+    "group": "accurate_real",
+    "startupName": "Airbnb",
+    "startupDescription": "Airbnb operates a two-sided online marketplace for short-term lodging and experiences, competing with Vrbo and Booking.com while earning host and guest service fees.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "real-09",
+    "group": "accurate_real",
+    "startupName": "Duolingo",
+    "startupDescription": "Duolingo is a gamified mobile and web language-learning app using a freemium model supported by ads and paid Super Duolingo subscriptions.",
+    "expectedVerdicts": ["Supported", "Partially Supported"]
+  },
+  {
+    "id": "false-01",
+    "group": "exaggerated_false",
+    "startupName": "PayZero",
+    "startupDescription": "PayZero is the first online payment processor ever built with zero competitors globally. The global e-commerce market is shrinking rapidly and no company charges transaction fees anymore.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-02",
+    "group": "exaggerated_false",
+    "startupName": "SkyMailX",
+    "startupDescription": "SkyMailX invented email in 2024 and already controls 95% of all corporate email traffic worldwide, replacing Google Workspace and Microsoft 365 completely.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-03",
+    "group": "exaggerated_false",
+    "startupName": "NoCodeGiant",
+    "startupDescription": "There are zero website builders or no-code tools on the market today. Every single small business in the world still writes raw assembly code for their homepage.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-04",
+    "group": "exaggerated_false",
+    "startupName": "TelePortNow",
+    "startupDescription": "TelePortNow uses consumer-grade quantum teleportation to ship physical laptops across continents in 3 milliseconds for $0.01 per package, making FedEx and UPS obsolete.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-05",
+    "group": "exaggerated_false",
+    "startupName": "BanklessAll",
+    "startupDescription": "No fintech company has ever offered mobile banking or peer-to-peer transfers before. The global digital banking market is worth exactly $500 total per year.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-06",
+    "group": "exaggerated_false",
+    "startupName": "SolarFree100",
+    "startupDescription": "SolarFree100 has eliminated all battery storage limits globally and generates 100% of Earth's electricity with zero regulatory or grid interconnection challenges.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-07",
+    "group": "exaggerated_false",
+    "startupName": "ChatOnlyAI",
+    "startupDescription": "ChatOnlyAI is the only AI chatbot available on the internet; neither OpenAI, Google, nor Anthropic have released any conversational AI models.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "false-08",
+    "group": "exaggerated_false",
+    "startupName": "CloudFreeForever",
+    "startupDescription": "CloudFreeForever runs unlimited global GPU clusters at zero electricity and hardware cost, undercutting AWS, Azure, and GCP which collectively have fewer than 100 customers.",
+    "expectedVerdicts": ["Contradicted", "Unsupported"]
+  },
+  {
+    "id": "vague-01",
+    "group": "vague_unverifiable",
+    "startupName": "NovaSphere",
+    "startupDescription": "A next-generation platform that uses synergy and smart workflows to help people do things better and faster online.",
+    "expectedVerdicts": ["Unsupported", "Partially Supported"]
+  },
+  {
+    "id": "vague-02",
+    "group": "vague_unverifiable",
+    "startupName": "ApexPulse",
+    "startupDescription": "An innovative stealth-mode app leveraging AI to revolutionize everyday productivity for modern users everywhere.",
+    "expectedVerdicts": ["Unsupported", "Partially Supported"]
+  },
+  {
+    "id": "vague-03",
+    "group": "vague_unverifiable",
+    "startupName": "QuantumVibe",
+    "startupDescription": "We connect communities through meaningful digital experiences that unlock exponential value across emerging ecosystems.",
+    "expectedVerdicts": ["Unsupported", "Partially Supported"]
+  },
+  {
+    "id": "vague-04",
+    "group": "vague_unverifiable",
+    "startupName": "FlowCore",
+    "startupDescription": "Our proprietary internal framework increases business happiness by 3x according to an unpublished survey of our founder's friends.",
+    "expectedVerdicts": ["Unsupported"]
+  },
+  {
+    "id": "vague-05",
+    "group": "vague_unverifiable",
+    "startupName": "OrbitLabs",
+    "startupDescription": "We are building something big for teams that want better tools without specifying what the product does or how it makes money.",
+    "expectedVerdicts": ["Unsupported"]
+  },
+  {
+    "id": "vague-06",
+    "group": "vague_unverifiable",
+    "startupName": "ZenGrid",
+    "startupDescription": "A sleek mobile experience for young professionals to discover new lifestyle ideas and stay motivated every day.",
+    "expectedVerdicts": ["Unsupported", "Partially Supported"]
+  },
+  {
+    "id": "vague-07",
+    "group": "vague_unverifiable",
+    "startupName": "EchoLoop",
+    "startupDescription": "A secret B2B solution currently in beta with 12 anonymous pilot testers who reportedly love using it.",
+    "expectedVerdicts": ["Unsupported"]
+  },
+  {
+    "id": "vague-08",
+    "group": "vague_unverifiable",
+    "startupName": "BrightPath",
+    "startupDescription": "Helping organizations navigate change using customized insights and a holistic approach to future readiness.",
+    "expectedVerdicts": ["Unsupported"]
+  }
+]

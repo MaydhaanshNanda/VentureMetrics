@@ -1,12 +1,13 @@
 {
-  "name": "p1",
+  "name": "venture-metrics",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "eval": "npx tsx evals/run_evals.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
