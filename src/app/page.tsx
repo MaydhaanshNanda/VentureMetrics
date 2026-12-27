@@ -9,7 +9,7 @@ import GlassCard from '@/components/GlassCard';
 import IntroLoader from '@/components/IntroLoader';
 import TechText from '@/components/TechText';
 
-import { evaluateStartupAction } from './actions';
+import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { EvaluationResult } from '@/types';
 import { SignInButton, SignUpButton, UserButton, useAuth, useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
@@ -35,12 +35,17 @@ export default function Home() {
   const { isSignedIn, userId: clerkId } = useAuth();
   const { user } = useUser();
 
-  // Convex hooks
+  // Convex hooks (server-verified Clerk JWT identity)
   const upsertUser = useMutation(api.users.upsertUser);
   const saveEvaluation = useMutation(api.evaluations.saveEvaluation);
   const convexEvaluations = useQuery(
     api.evaluations.getMyEvaluations,
-    clerkId ? { clerkId } : "skip"
+    isSignedIn ? {} : "skip"
+  );
+  const [pendingHash, setPendingHash] = useState<string | null>(null);
+  const cachedEvaluation = useQuery(
+    api.evaluations.getCachedByPitchHash,
+    pendingHash ? { pitchHash: pendingHash } : "skip"
   );
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
   const [startupName, setStartupName] = useState('');
@@ -101,7 +106,6 @@ export default function Home() {
   useEffect(() => {
     if (!isSignedIn || !clerkId || !user) return;
     upsertUser({
-      clerkId,
       email: user.emailAddresses[0]?.emailAddress ?? "",
       name: user.fullName ?? undefined,
       imageUrl: user.imageUrl ?? undefined,
@@ -122,12 +126,20 @@ export default function Home() {
       majorRisks: e.majorRisks,
       competitors: e.competitors,
       summary: e.summary,
+      pitchHash: e.pitchHash,
+      claims: e.claims,
+      scoreBreakdown: e.scoreBreakdown,
+      telemetry: e.telemetry,
       _convexId: e._id,
     } as EvaluationResult & { _convexId: Id<"evaluations"> }))
     : localHistory;
 
 
-  const handleStartEvaluation = async (name: string, description: string) => {
+  const handleStartEvaluation = async (
+    name: string,
+    description: string,
+    options?: { forceRefresh?: boolean }
+  ) => {
     setStartupName(name);
     setStartupDescription(description);
     setError(null);
@@ -135,6 +147,36 @@ export default function Home() {
     setIsPending(true);
 
     try {
+      const pitchHash = await getPitchHashAction(name, description);
+      setPendingHash(pitchHash);
+
+      // Check Convex cache first unless forceRefresh is requested
+      if (!options?.forceRefresh && cachedEvaluation && cachedEvaluation.pitchHash === pitchHash) {
+        const cachedData: EvaluationResult = {
+          startupName: cachedEvaluation.startupName,
+          startupDescription: cachedEvaluation.startupDescription,
+          overallScore: cachedEvaluation.overallScore,
+          marketPotentialScore: cachedEvaluation.marketPotentialScore,
+          marketPotentialAnalysis: cachedEvaluation.marketPotentialAnalysis,
+          scalabilityScore: cachedEvaluation.scalabilityScore,
+          scalabilityAnalysis: cachedEvaluation.scalabilityAnalysis,
+          revenueModels: cachedEvaluation.revenueModels,
+          majorRisks: cachedEvaluation.majorRisks,
+          competitors: cachedEvaluation.competitors,
+          summary: cachedEvaluation.summary,
+          pitchHash: cachedEvaluation.pitchHash,
+          claims: cachedEvaluation.claims,
+          scoreBreakdown: cachedEvaluation.scoreBreakdown,
+          telemetry: cachedEvaluation.telemetry
+            ? { ...cachedEvaluation.telemetry, cacheHit: true, totalLatencyMs: 0 }
+            : undefined,
+        };
+        setResult(cachedData);
+        setStep('result');
+        setIsPending(false);
+        return;
+      }
+
       const response = await evaluateStartupAction(name, description);
 
       if (response.success) {
@@ -144,7 +186,23 @@ export default function Home() {
         if (isSignedIn && clerkId) {
           // Save to Convex for authenticated users
           try {
-            await saveEvaluation({ clerkId, ...evaluationData });
+            await saveEvaluation({
+              pitchHash: evaluationData.pitchHash,
+              startupName: evaluationData.startupName,
+              startupDescription: evaluationData.startupDescription,
+              overallScore: evaluationData.overallScore,
+              marketPotentialScore: evaluationData.marketPotentialScore,
+              marketPotentialAnalysis: evaluationData.marketPotentialAnalysis,
+              scalabilityScore: evaluationData.scalabilityScore,
+              scalabilityAnalysis: evaluationData.scalabilityAnalysis,
+              revenueModels: evaluationData.revenueModels,
+              majorRisks: evaluationData.majorRisks,
+              competitors: evaluationData.competitors,
+              claims: evaluationData.claims,
+              scoreBreakdown: evaluationData.scoreBreakdown,
+              telemetry: evaluationData.telemetry,
+              summary: evaluationData.summary,
+            });
           } catch (convexErr) {
             console.error('Failed to save to Convex:', convexErr);
           }
@@ -343,29 +401,29 @@ export default function Home() {
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
                       <TrendingUp className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Market Opportunity Analysis</h3>
+                    <h3 className="font-semibold font-display text-slate-200 text-base">Claim Extraction</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                      Deep dive into addressable market size, demographic demand, and growth vectors.
+                      Parses every pitch into 5–8 atomic, verifiable claims across market, competition, business model, and tech.
                     </p>
                   </GlassCard>
                   {/* Card 2 */}
                   <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
-                      <DollarSign className="w-5 h-5" />
+                      <Compass className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Revenue Model Evaluation</h3>
+                    <h3 className="font-semibold font-display text-slate-200 text-base">Live Web Citations</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                      Evaluation of pricing models, unit economics, and monetization strategies.
+                      Retrieves real external sources via Google Search Grounding (with optional Tavily fallback) and quotes verbatim snippets.
                     </p>
                   </GlassCard>
                   {/* Card 3 */}
                   <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
-                      <Users className="w-5 h-5" />
+                      <Award className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Competitive Landscape</h3>
+                    <h3 className="font-semibold font-display text-slate-200 text-base">Deterministic Scoring</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                      Mapping of direct and indirect competitors with strategic moat analysis.
+                      Transparent rubric weights computed in TypeScript—never guessed by an LLM—with full point-by-point breakdowns.
                     </p>
                   </GlassCard>
                   {/* Card 4 */}
@@ -373,29 +431,29 @@ export default function Home() {
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Risk Assessment</h3>
+                    <h3 className="font-semibold font-display text-slate-200 text-base">Risk Matrix</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                      Identification of regulatory, execution, and market entry risk factors.
+                      Identifies regulatory, execution, and market entry risks ranked by impact with practical mitigation strategies.
                     </p>
                   </GlassCard>
                   {/* Card 5 */}
                   <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
-                      <Compass className="w-5 h-5" />
+                      <Users className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Go-To-Market Strategy</h3>
+                    <h3 className="font-semibold font-display text-slate-200 text-base">Competitor Verification</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                      Tactical acquisition channels and launch blueprints tailored to your niche.
+                      Maps direct and indirect competitors with differentiation strategies cross-checked against live search results.
                     </p>
                   </GlassCard>
                   {/* Card 6 */}
                   <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
-                      <Award className="w-5 h-5" />
+                      <DollarSign className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Investor Readiness Score</h3>
+                    <h3 className="font-semibold font-display text-slate-200 text-base">Pipeline Telemetry</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                      VC-grade feedback and scoring based on scalability and concept strength.
+                      Tracks stage latencies, tokens used, estimated cost, sources retrieved, and Convex SHA-256 cache hits on every run.
                     </p>
                   </GlassCard>
                 </div>
@@ -434,7 +492,15 @@ export default function Home() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             >
-              <Dashboard result={result} onReset={handleReset} />
+              <Dashboard
+                result={result}
+                onReset={handleReset}
+                onForceRefresh={() =>
+                  handleStartEvaluation(result.startupName, result.startupDescription, {
+                    forceRefresh: true,
+                  })
+                }
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -461,26 +527,22 @@ export default function Home() {
             <h4 className="font-bold text-slate-400 font-display tracking-widest uppercase">Product</h4>
             <ul className="space-y-2 text-slate-500 font-sans">
               <li><a href="#features" className="hover:text-slate-300 transition-colors">Features</a></li>
-              <li><a href="#examples" className="hover:text-slate-300 transition-colors">Examples</a></li>
-              <li><a href="#pricing" className="hover:text-slate-300 transition-colors">Pricing</a></li>
+              <li><a href="#evaluation-form" className="hover:text-slate-300 transition-colors">Evaluate Startup</a></li>
             </ul>
           </div>
 
           <div className="space-y-3 text-xs">
-            <h4 className="font-bold text-slate-400 font-display tracking-widest uppercase">Resources</h4>
+            <h4 className="font-bold text-slate-400 font-display tracking-widest uppercase">Technology</h4>
             <ul className="space-y-2 text-slate-500 font-sans">
-              <li><a href="#blog" className="hover:text-slate-300 transition-colors">Blog</a></li>
-              <li><a href="#docs" className="hover:text-slate-300 transition-colors">Documentation</a></li>
-              <li><a href="#guides" className="hover:text-slate-300 transition-colors">Guides</a></li>
+              <li><a href="https://ai.google.dev/" target="_blank" rel="noopener noreferrer" className="hover:text-slate-300 transition-colors">Google Gemini</a></li>
+              <li><a href="https://www.convex.dev/" target="_blank" rel="noopener noreferrer" className="hover:text-slate-300 transition-colors">Convex</a></li>
             </ul>
           </div>
 
           <div className="space-y-3 text-xs">
-            <h4 className="font-bold text-slate-400 font-display tracking-widest uppercase">Company</h4>
+            <h4 className="font-bold text-slate-400 font-display tracking-widest uppercase">Links</h4>
             <ul className="space-y-2 text-slate-500 font-sans">
-              <li><a href="#about" className="hover:text-slate-300 transition-colors">About Us</a></li>
-              <li><a href="#careers" className="hover:text-slate-300 transition-colors">Careers</a></li>
-              <li><a href="#contact" className="hover:text-slate-300 transition-colors">Contact</a></li>
+              <li><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="hover:text-slate-300 transition-colors">Google AI Studio</a></li>
             </ul>
           </div>
         </div>
