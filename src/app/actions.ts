@@ -2,71 +2,23 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { EvaluationResult } from '@/types';
+import { extractClaims } from '@/lib/pipeline/extractClaims';
+import { retrieveEvidence } from '@/lib/pipeline/retrieveEvidence';
+import { verifyClaims } from '@/lib/pipeline/verifyClaims';
+import { computePitchHash, estimateCostUsd } from '@/lib/pipeline/utils';
+import { computeDeterministicScores } from '@/lib/scoring';
 
-// Enforce standard JSON schema for Gemini response
-const schema = {
-  type: "OBJECT",
-  properties: {
-    startupName: { type: "STRING" },
-    startupDescription: { type: "STRING" },
-    overallScore: { type: "INTEGER" },
-    marketPotentialScore: { type: "INTEGER" },
-    marketPotentialAnalysis: { type: "STRING" },
-    scalabilityScore: { type: "INTEGER" },
-    scalabilityAnalysis: { type: "STRING" },
-    revenueModels: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          model: { type: "STRING" },
-          description: { type: "STRING" },
-          viability: { type: "STRING", enum: ["High", "Medium", "Low"] }
-        },
-        required: ["model", "description", "viability"]
-      }
-    },
-    majorRisks: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          risk: { type: "STRING" },
-          impact: { type: "STRING", enum: ["High", "Medium", "Low"] },
-          mitigation: { type: "STRING" }
-        },
-        required: ["risk", "impact", "mitigation"]
-      }
-    },
-    competitors: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          name: { type: "STRING" },
-          differentiation: { type: "STRING" }
-        },
-        required: ["name", "differentiation"]
-      }
-    },
-    summary: { type: "STRING" }
-  },
-  required: [
-    "startupName",
-    "startupDescription",
-    "overallScore",
-    "marketPotentialScore",
-    "marketPotentialAnalysis",
-    "scalabilityScore",
-    "scalabilityAnalysis",
-    "revenueModels",
-    "majorRisks",
-    "competitors",
-    "summary"
-  ]
-};
+export async function getPitchHashAction(
+  name: string,
+  description: string
+): Promise<string> {
+  return computePitchHash(name, description);
+}
 
-export async function evaluateStartupAction(name: string, description: string): Promise<
+export async function evaluateStartupAction(
+  name: string,
+  description: string
+): Promise<
   { success: true; data: EvaluationResult } | { success: false; error: string }
 > {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -74,77 +26,99 @@ export async function evaluateStartupAction(name: string, description: string): 
   if (!apiKey || apiKey.trim() === '') {
     return {
       success: false,
-      error: 'GEMINI_API_KEY is not configured in .env.local. Please get an API key from Google AI Studio (https://aistudio.google.com/) and paste it in the .env.local file.',
+      error:
+        'GEMINI_API_KEY is not configured in .env.local. Please get an API key from Google AI Studio (https://aistudio.google.com/) and paste it in the .env.local file.',
     };
   }
 
-  if (!name || name.trim() === '') {
-    return {
-      success: false,
-      error: 'Startup name is required.',
-    };
+  const trimmedName = name?.trim() ?? '';
+  const trimmedDescription = description?.trim() ?? '';
+
+  if (!trimmedName) {
+    return { success: false, error: 'Startup name is required.' };
   }
 
-  if (!description || description.trim() === '') {
-    return {
-      success: false,
-      error: 'Startup description is required.',
-    };
+  if (!trimmedDescription) {
+    return { success: false, error: 'Startup description is required.' };
   }
+
+  const pipelineStart = Date.now();
+  const pitchHash = computePitchHash(trimmedName, trimmedDescription);
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const prompt = `Evaluate the following startup concept.
-    Name: ${name}
-    Description: ${description}
 
-    Provide a detailed evaluation conforming strictly to the requested schema. Make sure to:
-    1. Assess the overall score out of 100 based on market viability, risks, scalability, and differentiator features.
-    2. Provide a realistic market potential score and analysis.
-    3. Provide a scalability score and analysis.
-    4. Propose 3 solid revenue model suggestions.
-    5. Outline at least 3 major risks with practical mitigation strategies.
-    6. Conduct a brief competitor analysis pointing out potential competitors and differentiation.
-    7. Provide a concise executive summary of the evaluation.`;
+    // Stage 1: Claim & Entity Extraction
+    const stage1 = await extractClaims(ai, trimmedName, trimmedDescription);
 
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-    let lastError = null;
-    let response = null;
+    // Stage 2: Live Evidence Retrieval (Google Search Grounding + optional Tavily fallback)
+    const stage2 = await retrieveEvidence(ai, trimmedName, stage1.claims);
 
-    for (const model of models) {
-      try {
-        response = await ai.models.generateContent({
-          model: model,
-          contents: prompt,
-          config: {
-            responseMimeType: 'application/json',
-            responseSchema: schema as never,
-          },
-        });
-        if (response && response.text) {
-          break;
-        }
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        console.warn(`Model ${model} failed or is currently busy:`, msg);
-        lastError = err;
-      }
-    }
+    // Stage 3: Claim Verification & Qualitative Synthesis
+    const stage3 = await verifyClaims(
+      ai,
+      trimmedName,
+      trimmedDescription,
+      stage1.claims,
+      stage2.evidence
+    );
 
-    if (!response || !response.text) {
-      throw lastError || new Error('All Gemini evaluation models are currently busy or unavailable. Please try again in a few moments.');
-    }
+    // Deterministic Scoring (never guessed by Gemini)
+    const scores = computeDeterministicScores({
+      claims: stage3.claims,
+      revenueModels: stage3.revenueModels,
+      majorRisks: stage3.majorRisks,
+      competitors: stage3.competitors,
+    });
 
-    const data = JSON.parse(response.text) as EvaluationResult;
-    return {
-      success: true,
-      data,
+    const inputTokens =
+      stage1.inputTokens + stage2.inputTokens + stage3.inputTokens;
+    const outputTokens =
+      stage1.outputTokens + stage2.outputTokens + stage3.outputTokens;
+    const modelUsed = stage3.modelUsed || stage1.modelUsed;
+    const totalLatencyMs = Date.now() - pipelineStart;
+
+    const data: EvaluationResult = {
+      startupName: trimmedName,
+      startupDescription: trimmedDescription,
+      overallScore: scores.overallScore,
+      marketPotentialScore: scores.marketPotentialScore,
+      marketPotentialAnalysis: stage3.marketPotentialAnalysis,
+      scalabilityScore: scores.scalabilityScore,
+      scalabilityAnalysis: stage3.scalabilityAnalysis,
+      revenueModels: stage3.revenueModels,
+      majorRisks: stage3.majorRisks,
+      competitors: stage3.competitors,
+      summary: stage3.summary,
+      pitchHash,
+      claims: stage3.claims,
+      scoreBreakdown: scores.scoreBreakdown,
+      telemetry: {
+        modelUsed,
+        stageLatenciesMs: {
+          extract: stage1.latencyMs,
+          retrieve: stage2.latencyMs,
+          verify: stage3.latencyMs,
+        },
+        totalLatencyMs,
+        inputTokens,
+        outputTokens,
+        estimatedCostUsd: estimateCostUsd(modelUsed, inputTokens, outputTokens),
+        sourcesRetrievedCount: stage2.evidence.length,
+        cacheHit: false,
+        evaluatedAt: Date.now(),
+      },
     };
+
+    return { success: true, data };
   } catch (error: unknown) {
     console.error('Error evaluating startup:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'An error occurred during evaluation. Please try again.',
+      error:
+        error instanceof Error
+          ? error.message
+          : 'An error occurred during evaluation. Please try again.',
     };
   }
 }
