@@ -12,7 +12,7 @@ import TechText from '@/components/TechText';
 import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { EvaluationResult } from '@/types';
 import { SignInButton, SignUpButton, UserButton, useAuth, useUser } from "@clerk/nextjs";
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import {
@@ -36,16 +36,12 @@ export default function Home() {
   const { user } = useUser();
 
   // Convex hooks (server-verified Clerk JWT identity)
+  const convex = useConvex();
   const upsertUser = useMutation(api.users.upsertUser);
   const saveEvaluation = useMutation(api.evaluations.saveEvaluation);
   const convexEvaluations = useQuery(
     api.evaluations.getMyEvaluations,
     isSignedIn ? {} : "skip"
-  );
-  const [pendingHash, setPendingHash] = useState<string | null>(null);
-  const cachedEvaluation = useQuery(
-    api.evaluations.getCachedByPitchHash,
-    pendingHash ? { pitchHash: pendingHash } : "skip"
   );
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
   const [startupName, setStartupName] = useState('');
@@ -148,33 +144,73 @@ export default function Home() {
 
     try {
       const pitchHash = await getPitchHashAction(name, description);
-      setPendingHash(pitchHash);
 
-      // Check Convex cache first unless forceRefresh is requested
-      if (!options?.forceRefresh && cachedEvaluation && cachedEvaluation.pitchHash === pitchHash) {
-        const cachedData: EvaluationResult = {
-          startupName: cachedEvaluation.startupName,
-          startupDescription: cachedEvaluation.startupDescription,
-          overallScore: cachedEvaluation.overallScore,
-          marketPotentialScore: cachedEvaluation.marketPotentialScore,
-          marketPotentialAnalysis: cachedEvaluation.marketPotentialAnalysis,
-          scalabilityScore: cachedEvaluation.scalabilityScore,
-          scalabilityAnalysis: cachedEvaluation.scalabilityAnalysis,
-          revenueModels: cachedEvaluation.revenueModels,
-          majorRisks: cachedEvaluation.majorRisks,
-          competitors: cachedEvaluation.competitors,
-          summary: cachedEvaluation.summary,
-          pitchHash: cachedEvaluation.pitchHash,
-          claims: cachedEvaluation.claims,
-          scoreBreakdown: cachedEvaluation.scoreBreakdown,
-          telemetry: cachedEvaluation.telemetry
-            ? { ...cachedEvaluation.telemetry, cacheHit: true, totalLatencyMs: 0 }
-            : undefined,
-        };
-        setResult(cachedData);
-        setStep('result');
-        setIsPending(false);
-        return;
+      // Check Convex cache (and localStorage cache when signed out) before calling Gemini
+      if (!options?.forceRefresh) {
+        try {
+          const cacheStart = performance.now();
+          const cachedEvaluation = await convex.query(
+            api.evaluations.getCachedByPitchHash,
+            { pitchHash }
+          );
+          if (cachedEvaluation) {
+            const cacheLatencyMs = Math.max(1, Math.round(performance.now() - cacheStart));
+            const cachedData: EvaluationResult = {
+              startupName: cachedEvaluation.startupName,
+              startupDescription: cachedEvaluation.startupDescription,
+              overallScore: cachedEvaluation.overallScore,
+              marketPotentialScore: cachedEvaluation.marketPotentialScore,
+              marketPotentialAnalysis: cachedEvaluation.marketPotentialAnalysis,
+              scalabilityScore: cachedEvaluation.scalabilityScore,
+              scalabilityAnalysis: cachedEvaluation.scalabilityAnalysis,
+              revenueModels: cachedEvaluation.revenueModels,
+              majorRisks: cachedEvaluation.majorRisks,
+              competitors: cachedEvaluation.competitors,
+              summary: cachedEvaluation.summary,
+              pitchHash: cachedEvaluation.pitchHash,
+              claims: cachedEvaluation.claims,
+              scoreBreakdown: cachedEvaluation.scoreBreakdown,
+              telemetry: cachedEvaluation.telemetry
+                ? { ...cachedEvaluation.telemetry, cacheHit: true, totalLatencyMs: cacheLatencyMs }
+                : undefined,
+            };
+            setResult(cachedData);
+            setStep('result');
+            return;
+          }
+        } catch (cacheErr) {
+          console.warn('Convex cache lookup skipped:', cacheErr);
+        }
+
+        if (!isSignedIn) {
+          const localCached = localHistory.find((item) => item.pitchHash === pitchHash);
+          if (localCached) {
+            setResult({
+              ...localCached,
+              telemetry: localCached.telemetry
+                ? { ...localCached.telemetry, cacheHit: true, totalLatencyMs: 1 }
+                : undefined,
+            });
+            setStep('result');
+            return;
+          }
+        }
+      }
+
+      // Enforce per-user rate limit BEFORE burning Gemini tokens
+      if (isSignedIn && clerkId) {
+        try {
+          const rateLimit = await convex.query(api.evaluations.getRateLimitStatus, {});
+          if (rateLimit && rateLimit.remaining <= 0) {
+            setError(
+              `Rate limit reached: max ${rateLimit.limit} uncached evaluations per hour. Please try again later or open a cached report from your history.`
+            );
+            setStep('input');
+            return;
+          }
+        } catch (rlErr) {
+          console.warn('Rate limit check skipped:', rlErr);
+        }
       }
 
       const response = await evaluateStartupAction(name, description);
@@ -548,12 +584,7 @@ export default function Home() {
         </div>
 
         <div className="max-w-6xl mx-auto px-6 pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-sans">
-          <p>© 2026 Venture Metrics. All rights reserved. Recommendations are AI-powered suggestions.</p>
-          <div className="flex gap-6">
-            <a href="#privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</a>
-            <a href="#terms" className="hover:text-slate-300 transition-colors">Terms of Service</a>
-            <a href="https://aistudio.google.com/" target="_blank" className="hover:text-slate-300 transition-colors">Google AI Studio</a>
-          </div>
+          <p>© 2026 Venture Metrics. Grounded claim verification powered by Google Gemini & Convex.</p>
         </div>
       </footer>
     </div>
