@@ -7,7 +7,7 @@ import Dashboard from '@/components/Dashboard';
 import HistoryList from '@/components/HistoryList';
 import GlassCard from '@/components/GlassCard';
 import IntroLoader from '@/components/IntroLoader';
-import TechText from '@/components/TechText';
+import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
 
 import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { EvaluationResult } from '@/types';
@@ -316,29 +316,8 @@ export default function Home() {
     }
   };
 
-  return (
-    <div className="flex flex-col flex-1 min-h-screen relative overflow-hidden bg-black text-slate-100 selection:bg-white/20 selection:text-white">
-      <IntroLoader />
-      {/* Hero Background Image */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <img
-          src="/Hero.webp"
-          alt=""
-          aria-hidden="true"
-          className="w-full h-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-black/25" />
-      </div>
-
-      {/* Mouse Follow Spotlight */}
-      <div
-        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 opacity-60"
-        style={{
-          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(255, 255, 255, 0.04), transparent 85%)`
-        }}
-      />
-
-      {/* Main Container */}
+  const mainAndFooter = (
+    <>
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 md:py-12 flex flex-col justify-center relative z-10">
         <AnimatePresence mode="wait">
           {step === 'input' && (
@@ -347,41 +326,8 @@ export default function Home() {
               initial="hidden"
               animate="visible"
               exit="hidden"
-              className="space-y-28 md:space-y-36"
+              className="space-y-28 md:space-y-36 pt-8 md:pt-12"
             >
-              {/* Centered Hero Title */}
-              <div className="min-h-[70vh] flex flex-col items-center justify-center text-center select-none px-4">
-                <h1 className="flex flex-col items-center">
-                  <span
-                    className="text-8xl sm:text-[8.5rem] md:text-[11.5rem] lg:text-[13.5rem] leading-[0.7] tracking-normal -mb-6 sm:-mb-8 md:-mb-12 lg:-mb-14 relative z-10"
-                    style={{
-                      fontFamily: 'var(--font-corinthia), cursive',
-                      color: '#D8C78E',
-                      textShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
-                    }}
-                  >
-                    Venture
-                  </span>
-                  <div className="w-[min(92vw,760px)] h-[160px] sm:h-[200px] md:h-[240px] relative">
-                    <TechText
-                      text="Metrics"
-                      fontWeight={800}
-                      fontSize={180}
-                      color="#F7F7F7"
-                      accentColor="#D8C78E"
-                      reveal="letter"
-                      dashLength={4}
-                      dashGap={2}
-                      specks={15}
-                      intro="none"
-                      introDuration={2}
-                      clickKick
-                      guides={false}
-                      className="font-sans"
-                    />
-                  </div>
-                </h1>
-              </div>
 
               {/* Error Banner */}
               {error && (
@@ -543,7 +489,7 @@ export default function Home() {
       </main>
 
       {/* Minimal Directory Footer */}
-      <footer className="w-full py-12 md:py-16 border-t border-white/5 mt-auto relative z-10 bg-black/10 backdrop-blur-md">
+      <footer className="w-full py-12 md:py-16 border-t border-white/5 mt-auto relative z-10 bg-[#050507]">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
           <div className="col-span-2 space-y-4">
             <div className="flex items-center gap-2.5 cursor-pointer select-none" onClick={handleReset}>
@@ -587,6 +533,26 @@ export default function Home() {
           <p>© 2026 Venture Metrics. Grounded claim verification powered by Google Gemini & Convex.</p>
         </div>
       </footer>
+    </>
+  );
+
+  return (
+    <div className="flex flex-col flex-1 min-h-screen relative overflow-x-clip bg-[#050507] text-slate-100 selection:bg-white/20 selection:text-white">
+      <IntroLoader />
+
+      {/* Mouse Follow Spotlight */}
+      <div
+        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 opacity-60"
+        style={{
+          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(255, 255, 255, 0.04), transparent 85%)`
+        }}
+      />
+
+      {step === 'input' ? (
+        <HeroTransitionShowcase>{mainAndFooter}</HeroTransitionShowcase>
+      ) : (
+        mainAndFooter
+      )}
     </div>
   );
 }
