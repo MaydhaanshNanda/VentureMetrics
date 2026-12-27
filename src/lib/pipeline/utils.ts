@@ -1,0 +1,122 @@
+import crypto from 'crypto';
+import { GoogleGenAI } from '@google/genai';
+
+export const GEMINI_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+] as const;
+
+// Standard approximate per-1M-token USD pricing for Gemini Flash models
+const MODEL_PRICING: Record<string, { input: number; output: number }> = {
+  'gemini-2.5-flash': { input: 0.15, output: 0.6 },
+  'gemini-2.0-flash': { input: 0.1, output: 0.4 },
+  'gemini-1.5-flash': { input: 0.075, output: 0.3 },
+};
+
+export function computePitchHash(name: string, description: string): string {
+  const normalized = `${name.trim().toLowerCase().replace(/\s+/g, ' ')}::${description
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')}`;
+  return crypto.createHash('sha256').update(normalized).digest('hex');
+}
+
+export function estimateCostUsd(
+  model: string,
+  inputTokens: number,
+  outputTokens: number
+): number {
+  const pricing = MODEL_PRICING[model] ?? { input: 0.15, output: 0.6 };
+  const cost =
+    (inputTokens / 1_000_000) * pricing.input +
+    (outputTokens / 1_000_000) * pricing.output;
+  return Number(cost.toFixed(6));
+}
+
+export interface GroundingChunkWeb {
+  uri?: string;
+  title?: string;
+}
+
+export interface GroundingChunk {
+  web?: GroundingChunkWeb;
+}
+
+export interface GroundingSupport {
+  segment?: {
+    text?: string;
+  };
+  groundingChunkIndices?: number[];
+}
+
+export interface GroundingMetadata {
+  groundingChunks?: GroundingChunk[];
+  groundingSupports?: GroundingSupport[];
+}
+
+export interface GeminiCallResult {
+  text: string;
+  modelUsed: string;
+  inputTokens: number;
+  outputTokens: number;
+  groundingMetadata?: GroundingMetadata;
+}
+
+export async function callGeminiWithFallback(
+  ai: GoogleGenAI,
+  params: {
+    contents: string;
+    config?: Record<string, unknown>;
+    preferredModels?: readonly string[];
+  }
+): Promise<GeminiCallResult> {
+  const models = params.preferredModels ?? GEMINI_MODELS;
+  let lastError: unknown = null;
+
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: params.contents,
+        config: params.config as never,
+      });
+
+      if (response && response.text) {
+        const usage = response.usageMetadata;
+        const candidate = response.candidates?.[0] as
+          | { groundingMetadata?: GroundingMetadata }
+          | undefined;
+
+        return {
+          text: response.text,
+          modelUsed: model,
+          inputTokens: usage?.promptTokenCount ?? 0,
+          outputTokens: usage?.candidatesTokenCount ?? 0,
+          groundingMetadata: candidate?.groundingMetadata,
+        };
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`Model ${model} failed or busy:`, msg);
+      lastError = err;
+    }
+  }
+
+  throw (
+    lastError ??
+    new Error(
+      'All Gemini models are currently busy or unavailable. Please try again shortly.'
+    )
+  );
+}
+
+export function isValidHttpUrl(url: string | undefined): url is string {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
