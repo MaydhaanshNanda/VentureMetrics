@@ -11,7 +11,7 @@ import {
 } from 'framer-motion';
 import TechText from './TechText';
 
-type VariantId = 1 | 2 | 3 | 4 | 5;
+type VariantId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 const VARIANTS: { id: VariantId; label: string }[] = [
   { id: 1, label: 'Rising Sheet' },
@@ -19,6 +19,12 @@ const VARIANTS: { id: VariantId; label: string }[] = [
   { id: 3, label: 'Dissolve Parallax' },
   { id: 4, label: '3D Desk Tilt' },
   { id: 5, label: 'Gold Wipe' },
+  { id: 6, label: 'Camera Iris' },
+  { id: 7, label: 'Louver Blinds' },
+  { id: 8, label: 'Desk Swipe' },
+  { id: 9, label: 'Blur Dissolve' },
+  { id: 10, label: 'Page Turn' },
+  { id: 11, label: 'Hand Push-Off' },
 ];
 
 const SPRING_CFG = { stiffness: 120, damping: 24, mass: 0.25 };
@@ -354,6 +360,383 @@ function GoldHairlineWipe({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* Variant 6: Circular Aperture Reveal (Camera Iris) */
+function CameraIris({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+
+  const radius = useTransform(smooth, [0.05, 0.85], [0, 125]);
+  const irisClip = useTransform(smooth, (v) => {
+    const t = Math.max(0, Math.min(1, (v - 0.05) / 0.8));
+    const r = reduced ? (t > 0.5 ? 125 : 0) : t * 125;
+    return `radial-gradient(circle at 50% 50%, transparent ${r}%, black ${r + 0.5}%)`;
+  });
+  const titleOpacity = useTransform(smooth, [0.1, 0.35], [1, 0]);
+  const baseScale = useTransform(smooth, [0.05, 0.85], reduced ? [1, 1] : [0.95, 1]);
+  const baseOpacity = useTransform(smooth, [0.05, 0.85], [0.3, 1]);
+  const ringOpacity = useTransform(smooth, [0.05, 0.12, 0.8, 0.9], [0, 1, 1, 0]);
+  const ringScale = useTransform(radius, (r) => r / 100);
+
+  useMotionValueEvent(smooth, 'change', (v) => setDone(v > 0.82));
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={ref} className="relative h-[160vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
+          <motion.div
+            style={{ scale: baseScale, opacity: baseOpacity }}
+            className="absolute inset-0 z-10 flex items-center justify-center"
+          >
+            <div className="text-center space-y-3 px-6">
+              <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#D8C78E]/70">
+                Venture Intelligence
+              </span>
+              <h2 className="text-3xl md:text-5xl font-bold font-display text-white tracking-tight">
+                Tell us about your startup.
+              </h2>
+            </div>
+          </motion.div>
+
+          <motion.div
+            style={{ WebkitMaskImage: irisClip, maskImage: irisClip }}
+            className={`absolute inset-0 z-20 will-change-[mask-image] ${done ? 'pointer-events-none' : ''}`}
+          >
+            <CuttingBoardBg />
+            <motion.div
+              style={{ opacity: titleOpacity }}
+              className="absolute inset-0 flex items-center justify-center select-none px-4"
+            >
+              <HeroTitle />
+            </motion.div>
+          </motion.div>
+
+          <motion.div
+            style={{ opacity: ringOpacity, scale: ringScale }}
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[100vmax] h-[100vmax] rounded-full border border-[#D8C78E]/30 z-30"
+          />
+        </div>
+      </div>
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
+/* Variant 7: Architectural Louver Blinds (Staggered Vertical Strips) */
+const STRIP_COUNT = 7;
+
+function LouverStrip({
+  index,
+  smooth,
+  reduced,
+}: {
+  index: number;
+  smooth: ReturnType<typeof useSpring>;
+  reduced: boolean | null;
+}) {
+  const start = 0.08 + (index / STRIP_COUNT) * 0.45;
+  const end = start + 0.32;
+  const scaleX = useTransform(smooth, [start, end], reduced ? [1, 0] : [1, 0]);
+  const leftPct = (index / STRIP_COUNT) * 100;
+  const widthPct = 100 / STRIP_COUNT + 0.05;
+
+  return (
+    <motion.div
+      style={{
+        left: `${leftPct}%`,
+        width: `${widthPct}%`,
+        scaleX,
+        transformOrigin: 'left center',
+        backgroundImage: 'url(/Hero.webp)',
+        backgroundSize: `${STRIP_COUNT * 100}% 100%`,
+        backgroundPosition: `${(index / (STRIP_COUNT - 1)) * 100}% center`,
+      }}
+      className="absolute top-0 h-full will-change-transform bg-no-repeat"
+    >
+      <div className="absolute inset-0 bg-black/25" />
+    </motion.div>
+  );
+}
+
+function LouverBlinds({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+  const titleOpacity = useTransform(smooth, [0.05, 0.25], [1, 0]);
+
+  useMotionValueEvent(smooth, 'change', (v) => setDone(v > 0.85));
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={ref} className="relative h-[170vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
+          <div className="absolute inset-0 z-10 flex items-center justify-center">
+            <h2 className="text-3xl md:text-5xl font-bold font-display text-white tracking-tight px-6 text-center">
+              Tell us about your startup.
+            </h2>
+          </div>
+
+          <div className={`absolute inset-0 z-20 ${done ? 'pointer-events-none' : ''}`}>
+            {Array.from({ length: STRIP_COUNT }).map((_, i) => (
+              <LouverStrip key={i} index={i} smooth={smooth} reduced={reduced} />
+            ))}
+            <motion.div
+              style={{ opacity: titleOpacity }}
+              className="absolute inset-0 flex items-center justify-center select-none px-4"
+            >
+              <HeroTitle />
+            </motion.div>
+          </div>
+        </div>
+      </div>
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
+/* Variant 8: Horizontal Desk Swipe (Slide-Off) */
+function DeskSwipe({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+
+  const heroX = useTransform(smooth, [0.05, 0.85], reduced ? ['0%', '0%'] : ['0%', '-108%']);
+  const heroRotate = useTransform(smooth, [0.05, 0.85], reduced ? [0, 0] : [0, -2]);
+  const heroOpacity = useTransform(smooth, [0.05, 0.85], reduced ? [1, 0] : [1, 1]);
+  const bgX = useTransform(smooth, [0.05, 0.85], reduced ? ['0%', '0%'] : ['8%', '0%']);
+  const bgOpacity = useTransform(smooth, [0.05, 0.85], [0.4, 1]);
+
+  useMotionValueEvent(smooth, 'change', (v) => setDone(v > 0.85));
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={ref} className="relative h-[165vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
+          <motion.div
+            style={{ x: bgX, opacity: bgOpacity }}
+            className="absolute inset-0 z-10 flex items-center justify-center will-change-transform"
+          >
+            <h2 className="text-3xl md:text-5xl font-bold font-display text-white tracking-tight px-6 text-center">
+              Tell us about your startup.
+            </h2>
+          </motion.div>
+
+          <motion.div
+            style={{ x: heroX, rotate: heroRotate, opacity: heroOpacity }}
+            className={`absolute inset-0 z-20 will-change-transform shadow-[30px_0_80px_rgba(0,0,0,0.85)] ${
+              done ? 'pointer-events-none' : ''
+            }`}
+          >
+            <CuttingBoardBg />
+            <div className="absolute inset-0 flex items-center justify-center select-none px-4">
+              <HeroTitle />
+            </div>
+          </motion.div>
+        </div>
+      </div>
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
+/* Variant 9: Frosted Glass Blur Dissolve (Cinematic Focus Pull) */
+function BlurDissolve({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+
+  const imgFilter = useTransform(smooth, (v) => {
+    const t = Math.max(0, Math.min(1, (v - 0.05) / 0.8));
+    return reduced ? 'none' : `blur(${(t * 28).toFixed(1)}px)`;
+  });
+  const imgScale = useTransform(smooth, [0.05, 0.85], reduced ? [1, 1] : [1, 1.12]);
+  const imgOpacity = useTransform(smooth, [0.05, 0.85], [1, 0]);
+  const titleY = useTransform(smooth, [0.35, 0.85], reduced ? [0, 0] : [0, -50]);
+  const titleOpacity = useTransform(smooth, [0.35, 0.85], [1, 0]);
+
+  useMotionValueEvent(smooth, 'change', (v) => setDone(v > 0.85));
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={ref} className="relative h-[150vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
+          <motion.div
+            style={{ filter: imgFilter, scale: imgScale, opacity: imgOpacity }}
+            className={`absolute inset-0 z-10 will-change-[transform,filter,opacity] ${
+              done ? 'pointer-events-none' : ''
+            }`}
+          >
+            <CuttingBoardBg />
+          </motion.div>
+
+          <motion.div
+            style={{ y: titleY, opacity: titleOpacity }}
+            className={`absolute inset-0 z-20 flex items-center justify-center select-none px-4 will-change-transform ${
+              done ? 'pointer-events-none' : ''
+            }`}
+          >
+            <HeroTitle />
+          </motion.div>
+        </div>
+      </div>
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
+/* Variant 10: Portfolio Cover Page-Turn (3D Spine Swing) */
+function PageTurn({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+
+  const rotateY = useTransform(smooth, [0.05, 0.88], reduced ? [0, 0] : [0, -92]);
+  const coverOpacity = useTransform(smooth, [0.78, 0.9], [1, 0]);
+  const shadowOpacity = useTransform(smooth, [0.05, 0.88], [0.7, 0]);
+
+  useMotionValueEvent(smooth, 'change', (v) => setDone(v > 0.88));
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={ref} className="relative h-[175vh] w-full">
+        <div
+          className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]"
+          style={{ perspective: 1800 }}
+        >
+          <div className="absolute inset-0 z-10 flex items-center justify-center">
+            <h2 className="text-3xl md:text-5xl font-bold font-display text-white tracking-tight px-6 text-center">
+              Tell us about your startup.
+            </h2>
+            <motion.div
+              style={{ opacity: shadowOpacity }}
+              className="pointer-events-none absolute inset-0 bg-black"
+            />
+          </div>
+
+          <motion.div
+            style={{
+              rotateY,
+              opacity: coverOpacity,
+              transformOrigin: 'left center',
+              transformStyle: 'preserve-3d',
+            }}
+            className={`absolute inset-0 z-20 will-change-transform ${
+              done ? 'pointer-events-none' : ''
+            }`}
+          >
+            <CuttingBoardBg />
+            <div className="absolute inset-0 flex items-center justify-center select-none px-4">
+              <HeroTitle />
+            </div>
+          </motion.div>
+        </div>
+      </div>
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
+/* Variant 11: Realistic Hand Push-Off (Overhead Desk Sweep) */
+function HandPushOff({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [done, setDone] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, SPRING_CFG);
+
+  // Phase A (0.05 -> 0.28): hand enters & touches right edge; board stays still
+  // Phase B (0.28 -> 0.86): hand & board move in lockstep to the left
+  const boardX = useTransform(smooth, [0.0, 0.28, 0.86], reduced ? ['0%', '0%', '0%'] : ['0%', '0%', '-115%']);
+  const boardRotate = useTransform(smooth, [0.28, 0.86], reduced ? [0, 0] : [0, -3.5]);
+  const boardOpacity = useTransform(smooth, [0.05, 0.86], reduced ? [1, 0] : [1, 1]);
+
+  const handX = useTransform(smooth, [0.05, 0.28, 0.86, 0.96], ['115%', '66%', '-49%', '-65%']);
+  const handRotate = useTransform(smooth, [0.05, 0.28, 0.86], [4, 0, -3.5]);
+  const handOpacity = useTransform(smooth, [0.03, 0.08, 0.84, 0.96], [0, 1, 1, 0]);
+
+  const baseScale = useTransform(smooth, [0.28, 0.86], reduced ? [1, 1] : [0.96, 1]);
+  const baseOpacity = useTransform(smooth, [0.28, 0.86], [0.35, 1]);
+
+  useMotionValueEvent(smooth, 'change', (v) => setDone(v > 0.88));
+
+  return (
+    <div className="relative bg-[#050507]">
+      <div ref={ref} className="relative h-[210vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
+          {/* Bottom layer: dark workspace */}
+          <motion.div
+            style={{ scale: baseScale, opacity: baseOpacity }}
+            className="absolute inset-0 z-10 flex items-center justify-center"
+          >
+            <h2 className="text-3xl md:text-5xl font-bold font-display text-white tracking-tight px-6 text-center">
+              Tell us about your startup.
+            </h2>
+          </motion.div>
+
+          {/* Middle layer: movable green cutting board */}
+          <motion.div
+            style={{ x: boardX, rotate: boardRotate, opacity: boardOpacity }}
+            className={`absolute inset-0 z-20 will-change-transform shadow-[24px_12px_60px_rgba(0,0,0,0.85)] ${
+              done ? 'pointer-events-none' : ''
+            }`}
+          >
+            <CuttingBoardBg />
+            <div className="absolute inset-0 flex items-center justify-center select-none px-4">
+              <HeroTitle />
+            </div>
+          </motion.div>
+
+          {/* Top layer: photorealistic overhead hand */}
+          {!reduced && (
+            <motion.img
+              src="/hand-push.png"
+              alt=""
+              aria-hidden="true"
+              style={{
+                x: handX,
+                rotate: handRotate,
+                opacity: handOpacity,
+                filter: 'drop-shadow(-18px 24px 28px rgba(0,0,0,0.65))',
+              }}
+              className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 z-30 w-[34vw] max-w-[460px] min-w-[220px] h-auto select-none will-change-transform"
+            />
+          )}
+        </div>
+      </div>
+      <div className="relative z-20 bg-[#050507]">{children}</div>
+    </div>
+  );
+}
+
 export default function HeroTransitionShowcase({
   children,
 }: {
@@ -374,13 +757,19 @@ export default function HeroTransitionShowcase({
       {variant === 3 && <AtmosphericDissolve>{children}</AtmosphericDissolve>}
       {variant === 4 && <DeskTiltAway>{children}</DeskTiltAway>}
       {variant === 5 && <GoldHairlineWipe>{children}</GoldHairlineWipe>}
+      {variant === 6 && <CameraIris>{children}</CameraIris>}
+      {variant === 7 && <LouverBlinds>{children}</LouverBlinds>}
+      {variant === 8 && <DeskSwipe>{children}</DeskSwipe>}
+      {variant === 9 && <BlurDissolve>{children}</BlurDissolve>}
+      {variant === 10 && <PageTurn>{children}</PageTurn>}
+      {variant === 11 && <HandPushOff>{children}</HandPushOff>}
 
-      {/* Temporary Floating Preview Switcher */}
-      <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-black/80 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.75)]">
+      {/* Temporary Floating Preview Switcher (1–11) */}
+      <div className="fixed bottom-5 right-5 z-50 flex flex-wrap items-center gap-2 max-w-[calc(100vw-2.5rem)] px-3 py-2 rounded-2xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.75)]">
         <span className="text-[11px] font-mono text-slate-400 pl-1">
           Hero FX:
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {VARIANTS.map((v) => {
             const active = v.id === variant;
             return (
@@ -388,7 +777,7 @@ export default function HeroTransitionShowcase({
                 key={v.id}
                 type="button"
                 onClick={() => handleSelect(v.id)}
-                className={`w-6 h-6 rounded-full text-[11px] font-mono font-semibold transition-all cursor-pointer border ${
+                className={`min-w-6 h-6 px-1.5 rounded-full text-[11px] font-mono font-semibold transition-all cursor-pointer border ${
                   active
                     ? 'bg-[#D8C78E]/20 border-[#D8C78E] text-[#D8C78E]'
                     : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:border-white/25'
@@ -399,7 +788,7 @@ export default function HeroTransitionShowcase({
             );
           })}
         </div>
-        <span className="hidden sm:inline text-[11px] font-mono text-[#D8C78E] pr-1 pl-1 border-l border-white/10">
+        <span className="hidden sm:inline text-[11px] font-mono text-[#D8C78E] pr-1 pl-2 border-l border-white/10">
           {activeMeta.id} · {activeMeta.label}
         </span>
       </div>
