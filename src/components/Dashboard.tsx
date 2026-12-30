@@ -289,7 +289,7 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
   const telemetry = result.telemetry;
 
   return (
-    <div className="w-full max-w-5xl mx-auto pt-24 md:pt-28 space-y-8 animate-fade-in">
+    <div className="w-full max-w-5xl mx-auto space-y-8 animate-fade-in">
       {/* Upper Navigation & Actions */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <button
