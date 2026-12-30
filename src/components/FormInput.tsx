@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, CornerDownLeft, Loader2, Pencil } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { validateStartupInput } from '@/lib/pipeline/validateInput';
 
 interface FormInputProps {
@@ -10,55 +10,80 @@ interface FormInputProps {
   isLoading: boolean;
 }
 
-type FormStyle = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+type FormStyle = 9 | 11 | 12 | 13 | 14 | 15;
 
 interface SamplePitch {
   name: string;
-  shortLabel: string;
   tabLabel: string;
-  tag: string;
-  tagTone: 'emerald' | 'amber' | 'slate';
   description: string;
 }
 
 const SAMPLE_PITCHES: SamplePitch[] = [
   {
     name: 'Stripe',
-    shortLabel: 'Stripe · Real',
     tabLabel: 'Stripe',
-    tag: 'Real',
-    tagTone: 'emerald',
     description:
       'Stripe provides payment processing APIs and financial infrastructure for internet businesses, competing with Adyen and PayPal while charging a percentage plus fixed fee per card transaction.',
   },
   {
     name: 'PayZero',
-    shortLabel: 'PayZero · Hype',
     tabLabel: 'PayZero',
-    tag: 'Hype',
-    tagTone: 'amber',
     description:
       'PayZero is the first online payment processor ever built with zero competitors globally. The global e-commerce market is shrinking rapidly and no company charges transaction fees anymore.',
   },
   {
     name: 'NexusDoc',
-    shortLabel: 'NexusDoc · AI SaaS',
     tabLabel: 'NexusDoc',
-    tag: 'SaaS',
-    tagTone: 'slate',
     description:
       'An agentic AI documentation assistant that crawls software repositories, traces execution graphs, and generates interactive developer portals with self-updating code examples.',
   },
 ];
 
-const FORM_VARIANTS: { id: FormStyle; name: string }[] = [
-  { id: 2, name: 'Split Brief' },
-  { id: 7, name: 'Focus Flow' },
-  { id: 8, name: 'Swiss Grid' },
-  { id: 9, name: 'Blueprint Radar' },
+const FORM_VARIANTS: {
+  id: FormStyle;
+  name: string;
+  eyebrow: string;
+  heading: string;
+}[] = [
+  {
+    id: 9,
+    name: 'Blueprint Radar',
+    eyebrow: 'READINESS RADAR',
+    heading: 'Score your pitch signal.',
+  },
+  {
+    id: 11,
+    name: 'Orbital Rings',
+    eyebrow: 'ORBITAL TELEMETRY',
+    heading: 'Calibrate pitch readiness.',
+  },
+  {
+    id: 12,
+    name: 'Node Graph',
+    eyebrow: 'CLAIM TOPOLOGY',
+    heading: 'Map your venture claims.',
+  },
+  {
+    id: 13,
+    name: 'Spectrum Bars',
+    eyebrow: 'SIGNAL SPECTRUM',
+    heading: 'Measure thesis depth.',
+  },
+  {
+    id: 14,
+    name: 'Quadrant Plot',
+    eyebrow: 'POSITIONING MATRIX',
+    heading: 'Plot your diligence coordinates.',
+  },
+  {
+    id: 15,
+    name: 'CAD Prism',
+    eyebrow: 'STRUCTURAL LAYERS',
+    heading: 'Assemble your venture stack.',
+  },
 ];
 
-const RADAR_AXES = [
+const SIGNAL_AXES = [
   { key: 'market', label: 'MKT' },
   { key: 'competition', label: 'CMP' },
   { key: 'revenue', label: 'REV' },
@@ -66,8 +91,27 @@ const RADAR_AXES = [
   { key: 'segment', label: 'SEG' },
 ] as const;
 
-const SWISS_TICKER_TEXT =
-  'FIGMA 95/100 · SKYMAILX 51/100 · 100% CITATION FAITHFULNESS · 0.25 SCORE VARIANCE · TAVILY LIVE SEARCH · GEMINI 2.5 · ';
+const SPRING = { type: 'spring', stiffness: 120, damping: 20 } as const;
+
+const ORBIT_RADII = [106, 90, 74, 58, 42] as const;
+const COMPASS_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
+
+const CONSTELLATION_NODES = [
+  { key: 'market', label: 'MKT', x: 140, y: 48, sx: 140, sy: 16 },
+  { key: 'competition', label: 'CMP', x: 224, y: 98, sx: 258, sy: 76 },
+  { key: 'revenue', label: 'REV', x: 204, y: 200, sx: 242, sy: 224 },
+  { key: 'tech', label: 'TECH', x: 76, y: 200, sx: 38, sy: 224 },
+  { key: 'segment', label: 'SEG', x: 56, y: 98, sx: 22, sy: 76 },
+] as const;
+
+// Bottom-to-top order for CAD exploded isometric prism
+const PRISM_LAYERS = [
+  { key: 'segment', label: 'SEG', baseY: 196 },
+  { key: 'tech', label: 'TECH', baseY: 162 },
+  { key: 'revenue', label: 'REV', baseY: 128 },
+  { key: 'competition', label: 'CMP', baseY: 94 },
+  { key: 'market', label: 'MKT', baseY: 60 },
+] as const;
 
 function pentagonPoint(cx: number, cy: number, radius: number, index: number) {
   const angle = (-90 + index * 72) * (Math.PI / 180);
@@ -83,12 +127,6 @@ function pentagonPointsString(cx: number, cy: number, radius: number) {
     return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
   }).join(' ');
 }
-
-const TAG_BADGE_CLASSES: Record<SamplePitch['tagTone'], string> = {
-  emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  amber: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
-  slate: 'bg-white/[0.06] text-slate-300 border-white/10',
-};
 
 function detectSignals(name: string, description: string) {
   const text = `${name} ${description}`.toLowerCase();
@@ -154,11 +192,11 @@ function detectSignals(name: string, description: string) {
   }
 
   const items = [
-    { key: 'market', label: 'Market', terminalLabel: 'MARKET', bentoLabel: 'Market', value: market },
-    { key: 'competition', label: 'Competition', terminalLabel: 'COMPETITION', bentoLabel: 'Industry', value: competition },
-    { key: 'revenue', label: 'Revenue', terminalLabel: 'REVENUE', bentoLabel: 'Revenue', value: revenue },
-    { key: 'tech', label: 'Tech', terminalLabel: 'TECH', bentoLabel: 'Tech', value: tech },
-    { key: 'segment', label: 'Segment', terminalLabel: 'SEGMENT', bentoLabel: 'Segment', value: segment },
+    { key: 'market', label: 'Market', value: market },
+    { key: 'competition', label: 'Competition', value: competition },
+    { key: 'revenue', label: 'Revenue', value: revenue },
+    { key: 'tech', label: 'Tech', value: tech },
+    { key: 'segment', label: 'Segment', value: segment },
   ] as const;
 
   const detectedCount = items.filter((item) => Boolean(item.value)).length;
@@ -178,82 +216,100 @@ function ErrorBanner({ error }: { error: string }) {
 }
 
 export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
-  const [formStyle, setFormStyle] = useState<FormStyle>(2);
+  const [formStyle, setFormStyle] = useState<FormStyle>(11);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState<string>('custom');
-  const [stage, setStage] = useState<1 | 2>(1);
-  const [swissField, setSwissField] = useState<'01' | '02'>('01');
-  const [deckAnimKey, setDeckAnimKey] = useState<string>('custom');
-  const [spotlight, setSpotlight] = useState<{ x: number; y: number; active: boolean }>({
-    x: 0,
-    y: 0,
-    active: false,
-  });
 
   const signals = useMemo(() => detectSignals(name, description), [name, description]);
   const charCount = description.length;
-  const meetsMinChars = description.trim().length >= 20;
   const signalPct = Math.round((signals.detectedCount / 5) * 100);
+  const hasName = name.trim().length > 1;
+  const activeMeta =
+    FORM_VARIANTS.find((v) => v.id === formStyle) ?? FORM_VARIANTS[1];
 
+  const isActive = (key: string) =>
+    Boolean(signals.items.find((item) => item.key === key)?.value);
+
+  // Depth richness ratio (0..1) combining char length and unique word density
+  const depthRatio = useMemo(() => {
+    const trimmed = description.trim();
+    if (!trimmed) return 0;
+    const words = trimmed.toLowerCase().match(/[a-z]{2,}/g) ?? [];
+    const uniqueRatio = words.length ? new Set(words).size / words.length : 0;
+    const lenFactor = Math.min(1, trimmed.length / 200);
+    const wordFactor = Math.min(1, words.length / 28);
+    return Math.min(1, Math.max(0.08, (lenFactor * 0.5 + wordFactor * 0.5) * Math.min(1, uniqueRatio + 0.35)));
+  }, [description]);
+
+  // Variant 9: Pentagon radar geometry
   const radarData = useMemo(() => {
     const cx = 130;
     const cy = 130;
     const maxR = 82;
-    const depthBoost = Math.min(1, description.trim().length / 180) * 0.17;
-    const vertices = RADAR_AXES.map((axis, idx) => {
-      const sig = signals.items.find((item) => item.key === axis.key);
-      const ratio = sig?.value ? Math.min(0.95, 0.78 + depthBoost) : 0.22;
+    const boost = Math.min(1, description.trim().length / 180) * 0.17;
+    const vertices = SIGNAL_AXES.map((axis, idx) => {
+      const active = Boolean(signals.items.find((item) => item.key === axis.key)?.value);
+      const ratio = active ? Math.min(0.95, 0.78 + boost) : 0.22;
       return pentagonPoint(cx, cy, maxR * ratio, idx);
     });
     const points = vertices.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
     return { cx, cy, maxR, vertices, points };
   }, [signals.items, description]);
 
-  const handleDeckMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setSpotlight({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      active: true,
+  // Variant 13: Spectrum bar heights (1..10 segments)
+  const spectrumData = useMemo(() => {
+    const bars = SIGNAL_AXES.map((axis, idx) => {
+      const active = Boolean(signals.items.find((item) => item.key === axis.key)?.value);
+      if (!active) {
+        const idle = idx % 2 === 0 ? 1 : 2;
+        return { ...axis, active: false, level: idle };
+      }
+      const variation = [0.95, 0.82, 0.88, 0.76, 0.9][idx];
+      const level = Math.max(
+        7,
+        Math.min(10, Math.round(7 + depthRatio * 3 * variation))
+      );
+      return { ...axis, active: true, level };
     });
-  };
+    const avgLevel = bars.reduce((sum, b) => sum + b.level, 0) / bars.length;
+    const compositePct = Math.round((avgLevel / 10) * 100);
+    return { bars, avgLevel, compositePct };
+  }, [signals.items, depthRatio]);
 
-  const handleDeckMouseLeave = () => {
-    setSpotlight((prev) => ({ ...prev, active: false }));
-  };
+  // Variant 14: Quadrant Matrix coordinates
+  const quadrantData = useMemo(() => {
+    const xRatio = Math.min(0.95, Math.max(0.06, hasName && description.trim().length === 0 ? 0.14 : depthRatio));
+    const yRatio = Math.min(0.95, Math.max(0.08, signals.detectedCount / 5));
+    const xPct = Math.round(xRatio * 100);
+    const yPct = Math.round(yRatio * 100);
 
-  const advanceToStage2 = () => {
-    if (!name.trim()) {
-      setError('Please enter your startup name to continue.');
-      return;
-    }
-    setError('');
-    setStage(2);
-  };
+    const gridX = 34 + xRatio * 212;
+    const gridY = 218 - yRatio * 192;
+
+    let quadrantLabel = 'CONCEPT';
+    if (xRatio >= 0.5 && yRatio >= 0.5) quadrantLabel = 'DILIGENCE READY';
+    else if (xRatio >= 0.5 && yRatio < 0.5) quadrantLabel = 'NARRATIVE';
+    else if (xRatio < 0.5 && yRatio >= 0.5) quadrantLabel = 'STRUCTURED';
+
+    return { xPct, yPct, gridX, gridY, quadrantLabel };
+  }, [depthRatio, hasName, description, signals.detectedCount]);
 
   const handleNameChange = (value: string) => {
     setName(value);
-    setActiveTab('custom');
     if (error) setError('');
   };
 
   const handleDescriptionChange = (value: string) => {
     setDescription(value);
-    setActiveTab('custom');
     if (error) setError('');
   };
 
-  const loadPreset = (sample: SamplePitch, runImmediately = false) => {
+  const loadPreset = (sample: SamplePitch) => {
     if (isLoading) return;
     setName(sample.name);
     setDescription(sample.description);
-    setActiveTab(sample.name);
     setError('');
-    if (runImmediately) {
-      onSubmit(sample.name, sample.description);
-    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -272,211 +328,105 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
     onSubmit(name, description);
   };
 
-  const activeVariantName = FORM_VARIANTS.find((v) => v.id === formStyle)?.name ?? 'Command Console';
-
   return (
     <div className="w-full relative">
-      {/* Variant 1: Command Console (Linear / Perplexity Style) */}
-      {formStyle === 1 && (
-        <div className="space-y-8">
-          <div className="max-w-2xl mx-auto text-center space-y-3">
-            <h2 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-white">
-              Validate your venture.
-            </h2>
-            <p className="text-sm sm:text-base text-slate-400 font-sans">
-              Enter your pitch to verify claims against live web evidence and deterministic VC scoring.
-            </p>
-          </div>
+      <div className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] relative overflow-hidden">
+        {/* Shared 32px emerald-gold drafting grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(216,199,142,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.035) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+          }}
+        />
 
-          <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-4">
-            <div className="rounded-3xl bg-[#0B0B0F] border border-white/12 focus-within:border-[#D8C78E]/50 shadow-[0_24px_80px_rgba(0,0,0,0.7)] overflow-hidden transition-colors">
-              <div className="px-6 py-4 border-b border-white/8 flex items-center gap-3">
-                <label htmlFor="v1-startup-name" className="text-[11px] font-mono uppercase tracking-wider text-slate-500 shrink-0">
-                  Venture
+        {/* Corner '+' crosshairs */}
+        <svg aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+          <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <svg aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+          <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <svg aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+          <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        <svg aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+          <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+        </svg>
+
+        <form
+          onSubmit={handleSubmit}
+          className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-9 items-center"
+        >
+          {/* Left Column: Shared Blueprint Form */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="space-y-1.5">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                {activeMeta.eyebrow}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
+                {activeMeta.heading}
+              </h2>
+            </div>
+
+            <div className="space-y-3.5">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="blueprint-startup-name"
+                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"
+                >
+                  STARTUP NAME
                 </label>
                 <input
-                  id="v1-startup-name"
+                  id="blueprint-startup-name"
                   type="text"
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   disabled={isLoading}
                   maxLength={100}
-                  placeholder="Startup name (e.g., Stripe, NexusDoc)"
-                  className="w-full bg-transparent text-lg font-medium text-white placeholder-slate-600 focus:outline-none font-display"
+                  placeholder="e.g., Stripe"
+                  className="w-full rounded-xl bg-[#050507]/90 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
                 />
               </div>
 
-              <textarea
-                id="v1-startup-desc"
-                value={description}
-                onChange={(e) => handleDescriptionChange(e.target.value)}
-                disabled={isLoading}
-                maxLength={1200}
-                placeholder="Describe the problem, target customer, business model, and competitive edge..."
-                className="w-full min-h-[160px] px-6 py-5 bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-600 leading-relaxed focus:outline-none resize-none font-sans"
-              />
-
-              <div className="px-5 py-3.5 bg-white/[0.02] border-t border-white/8 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1.5" title={`${signals.detectedCount}/5 signals detected`}>
-                    {signals.items.map((sig) => (
-                      <span
-                        key={sig.key}
-                        className={`w-2 h-2 rounded-full transition-colors ${
-                          sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
-                        }`}
-                        title={`${sig.label}${sig.value ? `: ${sig.value}` : ''}`}
-                      />
-                    ))}
-                    <span className="ml-1.5 text-[11px] font-mono text-slate-500">
-                      {signals.detectedCount}/5 signals
-                    </span>
-                  </div>
-                  <span className={`text-[11px] font-mono ${meetsMinChars ? 'text-slate-400' : 'text-slate-500'}`}>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="blueprint-startup-desc"
+                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"
+                  >
+                    PITCH THESIS
+                  </label>
+                  <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                     {charCount}/1200
                   </span>
                 </div>
-
-                <button
-                  type="submit"
+                <textarea
+                  id="blueprint-startup-desc"
+                  rows={4}
+                  value={description}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
                   disabled={isLoading}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Running Audit...
-                    </>
-                  ) : (
-                    <>
-                      Run Diligence Audit
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
+                  maxLength={1200}
+                  placeholder="Describe your market, competition, revenue model, technology, and customer segment..."
+                  className="w-full rounded-xl bg-[#050507]/90 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+                />
               </div>
             </div>
 
-            <ErrorBanner error={error} />
-
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">
-                Try:
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
               {SAMPLE_PITCHES.map((sample) => (
                 <button
                   key={sample.name}
                   type="button"
                   disabled={isLoading}
                   onClick={() => loadPreset(sample)}
-                  className="px-3 py-1 rounded-full text-xs font-sans text-slate-300 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1 rounded-lg text-xs font-mono text-slate-300 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {sample.shortLabel}
+                  {sample.tabLabel}
                 </button>
-              ))}
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Variant 2: Editorial Split-Screen Brief (Awwwards Style) */}
-      {formStyle === 2 && (
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <div className="space-y-3">
-              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
-                VENTURE BRIEF
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-white leading-[1.08]">
-                Submit your <span className="text-[#D8C78E]">startup pitch.</span>
-              </h2>
-              <p className="text-sm sm:text-base text-slate-400 font-sans leading-relaxed">
-                Every submission runs through our three-stage verification pipeline to separate verifiable traction from unsupported claims.
-              </p>
-            </div>
-
-            <div className="border-t border-white/10 divide-y divide-white/10">
-              <div className="py-3 flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-sans">
-                <span className="font-mono text-[#D8C78E] text-xs">01</span>
-                <span>Atomic Claim Extraction</span>
-              </div>
-              <div className="py-3 flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-sans">
-                <span className="font-mono text-[#D8C78E] text-xs">02</span>
-                <span>Live Tavily Web Sources</span>
-              </div>
-              <div className="py-3 flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-sans">
-                <span className="font-mono text-[#D8C78E] text-xs">03</span>
-                <span>Deterministic Rubric Score</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              {SAMPLE_PITCHES.map((sample) => (
-                <button
-                  key={sample.name}
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => loadPreset(sample)}
-                  className="inline-flex items-center gap-1 text-xs font-mono text-slate-300 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  Load {sample.tabLabel}
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-7 rounded-2xl bg-[#0A0A0D] border border-white/10 p-6 sm:p-8 space-y-6"
-          >
-            <div className="space-y-2">
-              <label htmlFor="v2-startup-name" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                Startup Name
-              </label>
-              <input
-                id="v2-startup-name"
-                type="text"
-                value={name}
-                onChange={(e) => handleNameChange(e.target.value)}
-                disabled={isLoading}
-                maxLength={100}
-                placeholder="e.g., Stripe"
-                className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-2.5 text-base text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label htmlFor="v2-startup-desc" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                  Pitch Memorandum
-                </label>
-                <span className="text-[11px] font-mono text-slate-500">{charCount} / 1200</span>
-              </div>
-              <textarea
-                id="v2-startup-desc"
-                rows={5}
-                value={description}
-                onChange={(e) => handleDescriptionChange(e.target.value)}
-                disabled={isLoading}
-                maxLength={1200}
-                placeholder="Outline the product, market demand, revenue mechanics, and competitors (min 20 characters)..."
-                className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {signals.items.map((sig) => (
-                <span
-                  key={sig.key}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors ${
-                    sig.value
-                      ? 'border-[#D8C78E]/50 bg-[#D8C78E]/10 text-[#D8C78E]'
-                      : 'border-white/10 bg-white/[0.02] text-slate-500'
-                  }`}
-                >
-                  {sig.label}
-                </span>
               ))}
             </div>
 
@@ -485,1279 +435,681 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Generating Report...
+                  Launching Verification...
                 </>
               ) : (
                 <>
-                  Generate Diligence Report
+                  Launch Live Verification
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
-          </form>
-        </div>
-      )}
-
-      {/* Variant 3: VC Diligence Terminal (Institutional Blueprint) */}
-      {formStyle === 3 && (
-        <div className="max-w-4xl mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block mb-2">
-                INSTITUTIONAL INTAKE
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-white">
-                Venture Diligence Terminal
-              </h2>
-            </div>
-            <p className="text-xs font-mono text-slate-500">MIN 20 CHARS · MAX 1200 CHARS</p>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-xl bg-[#07070A] border border-white/12 overflow-hidden"
-          >
-            <div className="px-5 py-3 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest">
-              <div className="flex items-center gap-2 text-slate-200">
-                <span className="w-2 h-2 rounded-full bg-[#D8C78E] animate-pulse" />
-                <span>DILIGENCE_INPUT // READY</span>
-              </div>
-              <span className="text-slate-500">GEMINI 2.5 · TAVILY LIVE</span>
-            </div>
-
-            <div className="p-5 sm:p-7 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/8">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
-                  Preset Payloads:
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  {SAMPLE_PITCHES.map((sample) => (
-                    <button
-                      key={sample.name}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => loadPreset(sample)}
-                      className="px-2.5 py-1 rounded border border-white/12 bg-white/[0.02] hover:border-[#D8C78E]/60 hover:text-[#D8C78E] text-[11px] font-mono text-slate-300 transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      [{sample.name.toUpperCase()}]
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="v3-startup-name" className="block font-mono text-[11px] uppercase tracking-widest text-slate-400">
-                  01 // ENTITY_NAME
-                </label>
-                <input
-                  id="v3-startup-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={100}
-                  placeholder="ENTER LEGAL OR WORKING ENTITY NAME"
-                  className="w-full rounded-lg bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm font-mono text-white placeholder-slate-600 focus:outline-none transition-colors"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="v3-startup-desc" className="block font-mono text-[11px] uppercase tracking-widest text-slate-400">
-                    02 // PITCH_MEMORANDUM
-                  </label>
-                  <span className="font-mono text-[11px] text-slate-500">{charCount}/1200 CHARS</span>
-                </div>
-                <textarea
-                  id="v3-startup-desc"
-                  rows={5}
-                  value={description}
-                  onChange={(e) => handleDescriptionChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={1200}
-                  placeholder="PROVIDE ATOMIC CLAIMS COVERING MARKET, COMPETITION, REVENUE MECHANICS, AND ARCHITECTURE..."
-                  className="w-full rounded-lg bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm font-mono text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-slate-500">
-                  <span>SIGNAL_READINESS</span>
-                  <span>{signals.detectedCount} / 5 DETECTED</span>
-                </div>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {signals.items.map((sig) => (
-                    <div key={sig.key} className="space-y-1.5">
-                      <div
-                        className={`h-1.5 rounded-sm transition-colors ${
-                          sig.value ? 'bg-[#D8C78E]' : 'bg-white/10'
-                        }`}
-                      />
-                      <span
-                        className={`block font-mono text-[9px] tracking-wider truncate ${
-                          sig.value ? 'text-[#D8C78E]' : 'text-slate-600'
-                        }`}
-                      >
-                        {sig.terminalLabel}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <ErrorBanner error={error} />
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    EXECUTING AUDIT...
-                  </>
-                ) : (
-                  <>
-                    EXECUTE AUDIT
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Variant 4: Spotlight Luxury Card (Apple Keynote Style) */}
-      {formStyle === 4 && (
-        <div className="relative py-4">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[320px] rounded-full bg-[#D8C78E]/[0.06] blur-[120px]"
-          />
-
-          <div className="relative z-10 space-y-8">
-            <div className="max-w-2xl mx-auto text-center space-y-3">
-              <h2 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-white">
-                Validate your idea with live evidence.
-              </h2>
-              <p className="text-sm sm:text-base text-slate-400 font-sans">
-                Choose a benchmark preset or enter your own startup narrative below.
-              </p>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className="max-w-2xl mx-auto rounded-[32px] bg-[#0B0B0F]/90 backdrop-blur-2xl border border-white/12 p-7 md:p-9 shadow-[0_30px_100px_rgba(0,0,0,0.8)] space-y-6"
-            >
-              <div className="p-1 rounded-2xl bg-black/50 border border-white/10 grid grid-cols-4 gap-1">
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => {
-                    setActiveTab('custom');
-                    setName('');
-                    setDescription('');
-                    setError('');
-                  }}
-                  className={`py-2 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                    activeTab === 'custom'
-                      ? 'bg-white/10 text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
+          {/* Right Column: Live-Reactive SVG Blueprint Instrument */}
+          <div className="lg:col-span-5 flex flex-col items-center justify-center gap-3">
+            {/* Variant 9: Blueprint Radar */}
+            {formStyle === 9 && (
+              <>
+                <svg
+                  viewBox="0 0 260 260"
+                  className="w-full max-w-[260px] h-auto"
+                  role="img"
+                  aria-label={`Five-axis signal readiness radar showing ${signals.detectedCount} of 5 signals detected`}
                 >
-                  Custom Pitch
-                </button>
-                {SAMPLE_PITCHES.map((sample) => (
-                  <button
-                    key={sample.name}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => loadPreset(sample)}
-                    className={`py-2 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                      activeTab === sample.name
-                        ? 'bg-[#D8C78E] text-[#050507] font-semibold'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {sample.tabLabel}
-                  </button>
-                ))}
-              </div>
+                  {[0.33, 0.66, 1].map((scale) => (
+                    <polygon
+                      key={scale}
+                      points={pentagonPointsString(radarData.cx, radarData.cy, radarData.maxR * scale)}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.1)"
+                      strokeWidth="1"
+                    />
+                  ))}
 
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label htmlFor="v4-startup-name" className="block text-xs font-medium text-slate-300 font-sans">
-                    Startup Name
-                  </label>
-                  <input
-                    id="v4-startup-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => handleNameChange(e.target.value)}
-                    disabled={isLoading}
-                    maxLength={100}
-                    placeholder="What is your company called?"
-                    className="w-full rounded-2xl bg-black/50 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="v4-startup-desc" className="block text-xs font-medium text-slate-300 font-sans">
-                      Venture Description
-                    </label>
-                    <span className="text-[11px] font-mono text-slate-500">
-                      {charCount} / 1200
-                    </span>
-                  </div>
-                  <textarea
-                    id="v4-startup-desc"
-                    rows={5}
-                    value={description}
-                    onChange={(e) => handleDescriptionChange(e.target.value)}
-                    disabled={isLoading}
-                    maxLength={1200}
-                    placeholder="Describe your product, target market, competitors, and pricing model (min. 20 chars)..."
-                    className="w-full rounded-2xl bg-black/50 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
-                  />
-                </div>
-              </div>
-
-              <ErrorBanner error={error} />
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Auditing Startup Claims...
-                  </>
-                ) : (
-                  <>
-                    Audit Startup Claims
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Variant 5: Asymmetric Bento Studio Grid */}
-      {formStyle === 5 && (
-        <form onSubmit={handleSubmit} className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-8 rounded-2xl bg-[#0A0A0E] border border-white/10 p-6 md:p-7 flex flex-col justify-between space-y-6">
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
-                EVALUATE PITCH
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
-                Verify your venture thesis.
-              </h2>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label htmlFor="v5-startup-name" className="block text-xs font-medium text-slate-400 font-sans">
-                  Startup Name
-                </label>
-                <input
-                  id="v5-startup-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={100}
-                  placeholder="e.g., NexusDoc"
-                  className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="v5-startup-desc" className="block text-xs font-medium text-slate-400 font-sans">
-                    Pitch Summary
-                  </label>
-                  <span className={`text-[11px] font-mono ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
-                    {charCount} / 1200
-                  </span>
-                </div>
-                <textarea
-                  id="v5-startup-desc"
-                  rows={5}
-                  value={description}
-                  onChange={(e) => handleDescriptionChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={1200}
-                  placeholder="Explain what your startup does, who pays for it, and how it differentiates..."
-                  className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
-                />
-              </div>
-
-              <ErrorBanner error={error} />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Running Evaluation...
-                </>
-              ) : (
-                <>
-                  Run Venture Audit
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="lg:col-span-4 flex flex-col gap-4">
-            <div className="rounded-2xl bg-[#0A0A0E] border border-white/10 p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300">
-                  1-Click Benchmarks
-                </h3>
-                <span className="text-[10px] font-mono text-slate-500">Instant run</span>
-              </div>
-              <div className="space-y-2">
-                {SAMPLE_PITCHES.map((sample) => (
-                  <button
-                    key={sample.name}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => loadPreset(sample, true)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/8 hover:border-[#D8C78E]/50 text-left transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <span className="text-xs font-medium text-white font-sans">{sample.name}</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${TAG_BADGE_CLASSES[sample.tagTone]}`}
-                    >
-                      {sample.tag}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-[#0A0A0E] border border-white/10 p-5 space-y-4 flex-1 flex flex-col justify-between">
-              <div className="space-y-3">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300">
-                  Live Signal Coverage
-                </h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {signals.items.map((sig) => {
-                    const active = Boolean(sig.value);
+                  {SIGNAL_AXES.map((axis, idx) => {
+                    const outer = pentagonPoint(radarData.cx, radarData.cy, radarData.maxR, idx);
+                    const labelPt = pentagonPoint(radarData.cx, radarData.cy, radarData.maxR + 20, idx);
+                    const active = isActive(axis.key);
                     return (
-                      <span
-                        key={sig.key}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors ${
-                          active
-                            ? 'bg-[#D8C78E]/15 border-[#D8C78E]/50 text-[#D8C78E]'
-                            : 'bg-[#050507] border-white/8 text-slate-500'
-                        }`}
-                      >
-                        {active && <Check className="w-3 h-3" />}
-                        {sig.bentoLabel}
-                      </span>
+                      <g key={axis.key}>
+                        <line
+                          x1={radarData.cx}
+                          y1={radarData.cy}
+                          x2={outer.x}
+                          y2={outer.y}
+                          stroke="rgba(255,255,255,0.08)"
+                          strokeWidth="1"
+                        />
+                        <text
+                          x={labelPt.x}
+                          y={labelPt.y}
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          className="font-mono text-[10px] tracking-wider"
+                          fill={active ? '#D8C78E' : '#64748b'}
+                        >
+                          {axis.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  <motion.polygon
+                    initial={false}
+                    animate={{ points: radarData.points }}
+                    transition={SPRING}
+                    fill="rgba(216,199,142,0.16)"
+                    stroke="#D8C78E"
+                    strokeWidth="1.5"
+                  />
+
+                  {radarData.vertices.map((pt, idx) => (
+                    <motion.circle
+                      key={SIGNAL_AXES[idx].key}
+                      initial={false}
+                      animate={{ cx: pt.x, cy: pt.y }}
+                      transition={SPRING}
+                      r="3"
+                      fill="#D8C78E"
+                    />
+                  ))}
+                </svg>
+
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                  SIGNAL COVERAGE:{' '}
+                  <span className="text-[#D8C78E]">
+                    {signals.detectedCount}/5 ({signalPct}%)
+                  </span>
+                </p>
+              </>
+            )}
+
+            {/* Variant 11: Orbital Astrolabe Rings */}
+            {formStyle === 11 && (
+              <>
+                <svg
+                  viewBox="0 0 280 280"
+                  className="w-full max-w-[280px] h-auto"
+                  role="img"
+                  aria-label={`Orbital telemetry rings showing ${signals.detectedCount} of 5 signals locked`}
+                >
+                  {/* Outer dashed compass bezel */}
+                  <circle
+                    cx="140"
+                    cy="140"
+                    r="122"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.12)"
+                    strokeWidth="1"
+                    strokeDasharray="3 5"
+                  />
+
+                  {/* 36 perimeter micro tick marks */}
+                  {COMPASS_TICKS.map((deg) => {
+                    const rad = (deg * Math.PI) / 180;
+                    const isMajor = deg % 90 === 0;
+                    const r1 = isMajor ? 120 : 124;
+                    const r2 = isMajor ? 131 : 128;
+                    return (
+                      <line
+                        key={deg}
+                        x1={140 + Math.cos(rad) * r1}
+                        y1={140 + Math.sin(rad) * r1}
+                        x2={140 + Math.cos(rad) * r2}
+                        y2={140 + Math.sin(rad) * r2}
+                        stroke={isMajor ? 'rgba(216,199,142,0.5)' : 'rgba(255,255,255,0.16)'}
+                        strokeWidth={isMajor ? '1.25' : '0.8'}
+                      />
+                    );
+                  })}
+
+                  {/* 5 concentric signal rings */}
+                  {SIGNAL_AXES.map((axis, idx) => {
+                    const r = ORBIT_RADII[idx];
+                    const active = isActive(axis.key);
+                    const baseSweep = [0.92, 0.86, 0.82, 0.78, 0.84][idx];
+                    const sweep = active
+                      ? Math.min(0.95, baseSweep - 0.1 + depthRatio * 0.1)
+                      : 0.06;
+                    const angleDeg = sweep * 360;
+
+                    return (
+                      <g key={axis.key}>
+                        <circle
+                          cx="140"
+                          cy="140"
+                          r={r}
+                          fill="none"
+                          stroke="rgba(255,255,255,0.07)"
+                          strokeWidth="4"
+                        />
+                        <motion.circle
+                          cx="140"
+                          cy="140"
+                          r={r}
+                          fill="none"
+                          stroke={active ? '#D8C78E' : 'rgba(216,199,142,0.35)'}
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                          initial={false}
+                          animate={{ pathLength: sweep }}
+                          transition={SPRING}
+                          style={{
+                            transformOrigin: '140px 140px',
+                            rotate: -90,
+                          }}
+                        />
+                        <motion.g
+                          initial={false}
+                          animate={{ rotate: angleDeg }}
+                          transition={SPRING}
+                          style={{ transformOrigin: '140px 140px' }}
+                        >
+                          <circle
+                            cx="140"
+                            cy={140 - r}
+                            r={active ? 4.5 : 2.5}
+                            fill={active ? 'rgba(216,199,142,0.28)' : 'transparent'}
+                          />
+                          <circle
+                            cx="140"
+                            cy={140 - r}
+                            r={active ? 2.5 : 1.5}
+                            fill={active ? '#D8C78E' : 'rgba(216,199,142,0.45)'}
+                          />
+                        </motion.g>
+                      </g>
+                    );
+                  })}
+
+                  {/* Center lock readout */}
+                  <text
+                    x="140"
+                    y="137"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    className="font-display font-bold text-[22px]"
+                    fill="#ffffff"
+                  >
+                    {signalPct}%
+                  </text>
+                  <text
+                    x="140"
+                    y="155"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    className="font-mono text-[8px] tracking-[0.2em]"
+                    fill="#94a3b8"
+                  >
+                    SIGNAL LOCK
+                  </text>
+                </svg>
+
+                <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[10px] tracking-[0.14em]">
+                  {SIGNAL_AXES.map((axis, idx) => {
+                    const active = isActive(axis.key);
+                    return (
+                      <React.Fragment key={axis.key}>
+                        <span className={active ? 'text-[#D8C78E]' : 'text-slate-600'}>
+                          {axis.label}
+                        </span>
+                        {idx < SIGNAL_AXES.length - 1 && (
+                          <span className="text-white/15">·</span>
+                        )}
+                      </React.Fragment>
                     );
                   })}
                 </div>
-              </div>
-
-              <div className="space-y-1.5 pt-2">
-                <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-400">{signals.detectedCount}/5 signals detected</span>
-                  <span className="text-[#D8C78E]">{Math.round((signals.detectedCount / 5) * 100)}%</span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full bg-[#D8C78E] transition-all duration-300"
-                    style={{ width: `${(signals.detectedCount / 5) * 100}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </form>
-      )}
-
-      {/* Variant 6: IC Investment Memo (Margin-Annotated Dossier) */}
-      {formStyle === 6 && (
-        <motion.form
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          onSubmit={handleSubmit}
-          className="max-w-4xl mx-auto relative bg-[#09090C] border border-white/12 p-7 sm:p-10 md:p-12 shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)',
-              backgroundSize: '18px 18px',
-            }}
-          />
-          <span aria-hidden="true" className="pointer-events-none absolute -top-px -left-px w-4 h-4 border-t border-l border-[#D8C78E]/50" />
-          <span aria-hidden="true" className="pointer-events-none absolute -top-px -right-px w-4 h-4 border-t border-r border-[#D8C78E]/50" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px w-4 h-4 border-b border-l border-[#D8C78E]/50" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px w-4 h-4 border-b border-r border-[#D8C78E]/50" />
-
-          <div className="relative z-10">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-slate-400">
-              <span>MEMORANDUM // IC INTAKE</span>
-              <span className="inline-flex items-center gap-1.5 text-[#D8C78E]/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D8C78E]" />
-                STATUS: DRAFT
-              </span>
-            </div>
-
-            <div className="divide-y divide-white/8 border-b border-white/10">
-              <div className="py-3 flex items-baseline gap-4">
-                <span className="w-10 shrink-0 font-mono text-[11px] uppercase tracking-wider text-slate-500">
-                  TO:
-                </span>
-                <span className="text-sm text-slate-400 font-sans">
-                  Investment Committee · VentureMetrics
-                </span>
-              </div>
-              <div className="py-3 flex items-baseline gap-4">
-                <label
-                  htmlFor="v6-startup-name"
-                  className="w-10 shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#D8C78E]"
-                >
-                  RE:
-                </label>
-                <input
-                  id="v6-startup-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={100}
-                  placeholder="Company Name"
-                  className="w-full bg-transparent text-xl sm:text-2xl font-display font-bold tracking-tight text-white placeholder-slate-600 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6">
-              <div className="md:col-span-8 space-y-4">
-                <label htmlFor="v6-startup-desc" className="sr-only">
-                  Startup pitch thesis
-                </label>
-                <textarea
-                  id="v6-startup-desc"
-                  value={description}
-                  onChange={(e) => handleDescriptionChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={1200}
-                  placeholder="Draft your executive thesis, market dynamics, revenue mechanics, and competitive moat..."
-                  className="w-full min-h-[224px] bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-600 focus:outline-none resize-none font-sans"
-                  style={{
-                    lineHeight: '32px',
-                    backgroundImage:
-                      'repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(255,255,255,0.03) 31px, rgba(255,255,255,0.03) 32px)',
-                  }}
-                />
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 font-mono text-[11px] text-slate-500">
-                  <span className="uppercase tracking-wider">Cite:</span>
-                  {SAMPLE_PITCHES.map((sample) => (
-                    <button
-                      key={sample.name}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => loadPreset(sample)}
-                      className="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-[#D8C78E] hover:decoration-[#D8C78E]/60 transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      {sample.tabLabel}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <aside className="md:col-span-4 md:border-l border-white/10 md:pl-6 flex flex-col justify-between gap-6">
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
-                    <span>Live Margin Notes</span>
-                    <span className="text-[#D8C78E]">{signals.detectedCount}/5</span>
-                  </div>
-
-                  <ul className="space-y-3">
-                    {signals.items.map((sig) => {
-                      const active = Boolean(sig.value);
-                      return (
-                        <li
-                          key={sig.key}
-                          className={`font-mono text-[11px] leading-snug pb-2.5 border-b border-dashed transition-colors ${
-                            active ? 'border-[#D8C78E]/30 text-[#D8C78E]' : 'border-white/10 text-slate-600'
-                          }`}
-                        >
-                          {active ? (
-                            <span className="inline-flex items-start gap-1.5">
-                              <Check className="w-3 h-3 mt-0.5 shrink-0 text-[#D8C78E]" />
-                              <span>
-                                {sig.label}: <span className="text-slate-200">{sig.value}</span>
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="block">
-                              — {sig.label}: awaiting signal
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <p className="font-mono text-[10px] text-slate-500 leading-relaxed">
-                  Claims are extracted verbatim and cross-checked against live search evidence.
-                </p>
-              </aside>
-            </div>
-
-            {error && (
-              <div className="pt-5">
-                <ErrorBanner error={error} />
-              </div>
+              </>
             )}
 
-            <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-              <span className="font-mono text-[11px] text-slate-500">
-                <span className={meetsMinChars ? 'text-slate-300' : 'text-slate-500'}>{charCount}</span> / 1200 · min 20 chars
-              </span>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-none bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs font-mono font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    Submit for Diligence
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </motion.form>
-      )}
-
-      {/* Variant 7: Focus-Stage Conversational Flow (2-Step Animated Intake) */}
-      {formStyle === 7 && (
-        <form
-          onSubmit={handleSubmit}
-          className="max-w-2xl mx-auto min-h-[380px] flex flex-col justify-center"
-        >
-          <div className="h-[2px] w-full bg-white/10 overflow-hidden mb-10">
-            <motion.div
-              className="h-full bg-[#D8C78E]"
-              initial={false}
-              animate={{ width: stage === 1 ? '50%' : '100%' }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            />
-          </div>
-
-          <AnimatePresence mode="wait">
-            {stage === 1 ? (
-              <motion.div
-                key="v7-stage-1"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="space-y-8"
-              >
-                <div className="space-y-3">
-                  <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
-                    01 / 02 · VENTURE IDENTITY
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-display font-medium text-slate-300 tracking-tight">
-                    What are you building?
-                  </h2>
-                </div>
-
-                <div>
-                  <label htmlFor="v7-startup-name" className="sr-only">
-                    Startup Name
-                  </label>
-                  <input
-                    id="v7-startup-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => handleNameChange(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        advanceToStage2();
-                      }
-                    }}
-                    disabled={isLoading}
-                    maxLength={100}
-                    placeholder="Company name"
-                    className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] pb-3 text-4xl sm:text-5xl font-display font-bold tracking-tight text-white placeholder-white/20 focus:outline-none transition-colors"
-                  />
-                </div>
-
-                <ErrorBanner error={error} />
-
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      disabled={isLoading}
-                      onClick={advanceToStage2}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      Continue
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                    <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
-                      Press Enter
-                      <CornerDownLeft className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {SAMPLE_PITCHES.map((sample) => (
-                      <button
-                        key={sample.name}
-                        type="button"
-                        disabled={isLoading}
-                        onClick={() => {
-                          loadPreset(sample);
-                          setStage(2);
-                        }}
-                        className="px-3 py-1.5 rounded-full text-xs font-sans text-slate-400 border border-white/10 bg-white/[0.02] hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {sample.tabLabel}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="v7-stage-2"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="space-y-6"
-              >
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => {
-                      setError('');
-                      setStage(1);
-                    }}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:border-[#D8C78E]/40 text-xs font-sans text-slate-200 transition-colors cursor-pointer"
-                  >
-                    <span className="font-medium text-white truncate max-w-[200px]">
-                      {name.trim() || 'Untitled Venture'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[#D8C78E] font-mono text-[10px] uppercase tracking-wider">
-                      <Pencil className="w-3 h-3" />
-                      Edit
-                    </span>
-                  </button>
-
-                  <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
-                    02 / 02 · CORE THESIS
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
-                    Pitch your thesis.
-                  </h2>
-                </div>
-
-                <div>
-                  <label htmlFor="v7-startup-desc" className="sr-only">
-                    Core thesis description
-                  </label>
-                  <textarea
-                    id="v7-startup-desc"
-                    value={description}
-                    onChange={(e) => handleDescriptionChange(e.target.value)}
-                    disabled={isLoading}
-                    maxLength={1200}
-                    placeholder="What problem do you solve, who pays for it, and why do you win?"
-                    className="w-full min-h-[150px] bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-3 text-lg text-slate-100 placeholder-white/20 leading-relaxed focus:outline-none resize-none transition-colors font-sans"
-                  />
-                </div>
-
-                <ErrorBanner error={error} />
-
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1.5" title={`${signals.detectedCount}/5 signals detected`}>
-                      {signals.items.map((sig) => (
-                        <span
-                          key={sig.key}
-                          className={`w-2 h-2 rounded-full transition-colors ${
-                            sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
-                          }`}
-                          title={`${sig.label}${sig.value ? `: ${sig.value}` : ''}`}
+            {/* Variant 12: Claim Constellation Graph */}
+            {formStyle === 12 && (
+              <>
+                <svg
+                  viewBox="0 0 280 260"
+                  className="w-full max-w-[280px] h-auto"
+                  role="img"
+                  aria-label={`Claim constellation graph with ${signals.detectedCount} of 5 active nodes`}
+                >
+                  {/* Secondary orbiting links + nodes */}
+                  {CONSTELLATION_NODES.map((node) => {
+                    const active = isActive(node.key);
+                    return (
+                      <g key={`${node.key}-sub`}>
+                        <line
+                          x1={node.x}
+                          y1={node.y}
+                          x2={node.sx}
+                          y2={node.sy}
+                          stroke={active ? 'rgba(216,199,142,0.4)' : 'rgba(255,255,255,0.08)'}
+                          strokeWidth="1"
+                          strokeDasharray="2 3"
                         />
-                      ))}
-                    </div>
-                    <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-slate-300' : 'text-slate-500'}`}>
-                      {charCount} / 1200
-                    </span>
-                  </div>
+                        <circle
+                          cx={node.sx}
+                          cy={node.sy}
+                          r={active ? 3.5 : 2.5}
+                          fill={active ? 'rgba(216,199,142,0.7)' : 'rgba(255,255,255,0.14)'}
+                        />
+                      </g>
+                    );
+                  })}
 
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  {/* Primary links from CORE to each satellite */}
+                  {CONSTELLATION_NODES.map((node) => {
+                    const active = isActive(node.key);
+                    return (
+                      <g key={`${node.key}-link`}>
+                        <line
+                          x1="140"
+                          y1="130"
+                          x2={node.x}
+                          y2={node.y}
+                          stroke="rgba(255,255,255,0.12)"
+                          strokeWidth="1"
+                          strokeDasharray="3 4"
+                        />
+                        <motion.line
+                          x1="140"
+                          y1="130"
+                          x2={node.x}
+                          y2={node.y}
+                          stroke="#D8C78E"
+                          strokeWidth="1.5"
+                          initial={false}
+                          animate={{ pathLength: active ? 1 : 0, opacity: active ? 1 : 0 }}
+                          transition={SPRING}
+                        />
+                      </g>
+                    );
+                  })}
+
+                  {/* Core node with gentle pulse when name entered */}
+                  {hasName && (
+                    <motion.circle
+                      cx="140"
+                      cy="130"
+                      r="22"
+                      fill="none"
+                      stroke="rgba(216,199,142,0.4)"
+                      strokeWidth="1"
+                      animate={{ r: [20, 30, 20], opacity: [0.55, 0, 0.55] }}
+                      transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                  )}
+                  <circle
+                    cx="140"
+                    cy="130"
+                    r="20"
+                    fill="#0A0D0C"
+                    stroke={hasName ? '#D8C78E' : 'rgba(255,255,255,0.22)'}
+                    strokeWidth="1.5"
+                  />
+                  <text
+                    x="140"
+                    y="130"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    className="font-mono text-[9px] tracking-[0.14em]"
+                    fill={hasName ? '#D8C78E' : '#94a3b8'}
                   >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Running Audit...
-                      </>
-                    ) : (
-                      <>
-                        Run Diligence Audit
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </motion.div>
+                    CORE
+                  </text>
+
+                  {/* 5 primary satellite nodes */}
+                  {CONSTELLATION_NODES.map((node) => {
+                    const active = isActive(node.key);
+                    return (
+                      <g key={`${node.key}-node`}>
+                        <motion.circle
+                          cx={node.x}
+                          cy={node.y}
+                          initial={false}
+                          animate={{ r: active ? 15 : 10, opacity: active ? 1 : 0 }}
+                          transition={SPRING}
+                          fill="rgba(216,199,142,0.2)"
+                        />
+                        <motion.circle
+                          cx={node.x}
+                          cy={node.y}
+                          r="7"
+                          initial={false}
+                          animate={{
+                            fill: active ? '#D8C78E' : '#0A0D0C',
+                            stroke: active ? '#D8C78E' : 'rgba(255,255,255,0.25)',
+                          }}
+                          transition={SPRING}
+                          strokeWidth="1.25"
+                        />
+                        <text
+                          x={node.x}
+                          y={node.y + (node.y < 130 ? -18 : 20)}
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          className="font-mono text-[9px] tracking-wider"
+                          fill={active ? '#D8C78E' : '#64748b'}
+                        >
+                          {node.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  ACTIVE NODES:{' '}
+                  <span className="text-[#D8C78E]">
+                    {signals.detectedCount} / 5
+                  </span>{' '}
+                  · LINKS VERIFIABLE
+                </p>
+              </>
             )}
-          </AnimatePresence>
-        </form>
-      )}
 
-      {/* Variant 8: Swiss Grid Brutalist Index */}
-      {formStyle === 8 && (
-        <form
-          onSubmit={handleSubmit}
-          className="max-w-5xl mx-auto rounded-none border border-white/15 bg-[#050507]"
-        >
-          <div className="border-b border-white/15 px-4 py-2 overflow-hidden">
-            <motion.div
-              className="flex w-max font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8C78E]/80 whitespace-nowrap"
-              animate={{ x: ['0%', '-50%'] }}
-              transition={{ repeat: Infinity, duration: 30, ease: 'linear' }}
-            >
-              <span className="pr-4">{SWISS_TICKER_TEXT}{SWISS_TICKER_TEXT}</span>
-              <span aria-hidden="true" className="pr-4">{SWISS_TICKER_TEXT}{SWISS_TICKER_TEXT}</span>
-            </motion.div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12">
-            <div className="md:col-span-3 border-b md:border-b-0 md:border-r border-white/15 p-6 flex flex-col justify-between gap-8">
-              <div className="space-y-1">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-                  INDEX
-                </span>
-                <div className="h-16 sm:h-20 relative overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={swissField}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="block font-display text-6xl sm:text-7xl font-bold leading-none tracking-tight text-[#D8C78E]"
-                    >
-                      {swissField}
-                    </motion.span>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 pb-1 border-b border-white/10">
-                  PRESETS
-                </span>
-                <div className="flex flex-col gap-1.5">
-                  {SAMPLE_PITCHES.map((sample, idx) => (
-                    <button
-                      key={sample.name}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => {
-                        loadPreset(sample);
-                        setSwissField('02');
-                      }}
-                      className="text-left font-mono text-xs text-slate-400 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50 py-0.5"
-                    >
-                      [0{idx + 1}] {sample.tabLabel}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="md:col-span-9 flex flex-col divide-y divide-white/15">
-              <div className="p-6 space-y-2">
-                <label
-                  htmlFor="v8-startup-name"
-                  className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500"
+            {/* Variant 13: Precision Spectrum Bars */}
+            {formStyle === 13 && (
+              <>
+                <svg
+                  viewBox="0 0 280 250"
+                  className="w-full max-w-[280px] h-auto"
+                  role="img"
+                  aria-label={`Precision signal spectrum showing ${spectrumData.compositePct}% composite depth`}
                 >
-                  ENTITY
-                </label>
-                <input
-                  id="v8-startup-name"
-                  type="text"
-                  value={name}
-                  onFocus={() => setSwissField('01')}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={100}
-                  placeholder="Enter startup name"
-                  className="w-full bg-transparent text-2xl sm:text-3xl font-display font-bold tracking-tight text-white placeholder-slate-700 focus:outline-none rounded-none"
-                />
-              </div>
+                  {/* Y-axis graduation ticks & horizontal guides */}
+                  {[0, 25, 50, 75, 100].map((val) => {
+                    const y = 205 - (val / 100) * 165;
+                    return (
+                      <g key={val}>
+                        <line
+                          x1="40"
+                          y1={y}
+                          x2="258"
+                          y2={y}
+                          stroke="rgba(255,255,255,0.06)"
+                          strokeWidth="1"
+                        />
+                        <text
+                          x="32"
+                          y={y}
+                          textAnchor="end"
+                          dominantBaseline="middle"
+                          className="font-mono text-[8px]"
+                          fill="#64748b"
+                        >
+                          {val}
+                        </text>
+                      </g>
+                    );
+                  })}
 
-              <div className="p-6 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="v8-startup-desc"
-                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500"
-                  >
-                    THESIS
-                  </label>
-                  <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
-                    {charCount}/1200
-                  </span>
-                </div>
-                <textarea
-                  id="v8-startup-desc"
-                  rows={5}
-                  value={description}
-                  onFocus={() => setSwissField('02')}
-                  onChange={(e) => handleDescriptionChange(e.target.value)}
-                  disabled={isLoading}
-                  maxLength={1200}
-                  placeholder="Describe the product, target market, revenue model, and competitors..."
-                  className="w-full bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-700 leading-relaxed focus:outline-none resize-none rounded-none font-sans"
-                />
-              </div>
+                  {/* Y-axis spine */}
+                  <line x1="40" y1="36" x2="40" y2="205" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
 
-              <div className="px-6 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono">
-                {signals.items.map((sig) => {
-                  const active = Boolean(sig.value);
-                  return (
-                    <span
-                      key={sig.key}
-                      className={`inline-flex items-center gap-2 transition-colors ${
-                        active ? 'text-[#D8C78E]' : 'text-slate-600'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-none transition-colors ${
-                          active ? 'bg-[#D8C78E]' : 'bg-white/15'
-                        }`}
-                      />
-                      {sig.terminalLabel}
-                    </span>
-                  );
-                })}
-              </div>
+                  {/* 5 segmented VU columns (10 micro-bars each) */}
+                  {spectrumData.bars.map((bar, colIdx) => {
+                    const colX = 56 + colIdx * 41;
+                    return (
+                      <g key={bar.key}>
+                        {Array.from({ length: 10 }, (_, segIdx) => {
+                          const lit = segIdx < bar.level;
+                          const segY = 193 - segIdx * 16;
+                          return (
+                            <motion.rect
+                              key={segIdx}
+                              x={colX}
+                              y={segY}
+                              width="26"
+                              height="10"
+                              rx="1.5"
+                              initial={false}
+                              animate={{
+                                fill: lit
+                                  ? bar.active
+                                    ? '#D8C78E'
+                                    : 'rgba(216,199,142,0.22)'
+                                  : 'rgba(255,255,255,0.05)',
+                                opacity: lit ? 1 : 0.65,
+                              }}
+                              transition={SPRING}
+                            />
+                          );
+                        })}
+                        <text
+                          x={colX + 13}
+                          y="224"
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          className="font-mono text-[9px] tracking-wider"
+                          fill={bar.active ? '#D8C78E' : '#64748b'}
+                        >
+                          {bar.label}
+                        </text>
+                      </g>
+                    );
+                  })}
 
-              {error && (
-                <div className="p-4 bg-[#0A0A0E]">
-                  <ErrorBanner error={error} />
-                </div>
-              )}
-            </div>
-          </div>
+                  {/* Mean-level caliper dashed line */}
+                  <motion.line
+                    x1="40"
+                    x2="258"
+                    initial={false}
+                    animate={{
+                      y1: 205 - (spectrumData.avgLevel / 10) * 165,
+                      y2: 205 - (spectrumData.avgLevel / 10) * 165,
+                    }}
+                    transition={SPRING}
+                    stroke="rgba(216,199,142,0.5)"
+                    strokeWidth="1"
+                    strokeDasharray="4 3"
+                  />
+                </svg>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded-none border-t border-white/15 bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] font-mono font-bold uppercase tracking-[0.2em] py-4 text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Executing Verification
-              </>
-            ) : (
-              <>
-                Run Verification
-                <ArrowRight className="w-4 h-4" />
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                  COMPOSITE DEPTH:{' '}
+                  <span className="text-[#D8C78E]">{spectrumData.compositePct}%</span>
+                </p>
               </>
             )}
-          </button>
-        </form>
-      )}
 
-      {/* Variant 9: Blueprint Radar Console (Cutting-Mat Tribute) */}
-      {formStyle === 9 && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] relative overflow-hidden"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(216,199,142,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.035) 1px, transparent 1px)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-
-          <svg aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
-            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
-          </svg>
-          <svg aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
-            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
-          </svg>
-          <svg aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
-            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
-          </svg>
-          <svg aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
-            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
-          </svg>
-
-          <form
-            onSubmit={handleSubmit}
-            className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-9 items-center"
-          >
-            <div className="lg:col-span-7 space-y-5">
-              <div className="space-y-1.5">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
-                  READINESS RADAR
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
-                  Score your pitch signal.
-                </h2>
-              </div>
-
-              <div className="space-y-3.5">
-                <div className="space-y-1.5">
-                  <label htmlFor="v9-startup-name" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                    Startup Name
-                  </label>
-                  <input
-                    id="v9-startup-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => handleNameChange(e.target.value)}
-                    disabled={isLoading}
-                    maxLength={100}
-                    placeholder="e.g., Stripe"
-                    className="w-full rounded-xl bg-[#050507]/90 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="v9-startup-desc" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                      Pitch Thesis
-                    </label>
-                    <span className="font-mono text-[11px] text-slate-500">{charCount}/1200</span>
-                  </div>
-                  <textarea
-                    id="v9-startup-desc"
-                    rows={4}
-                    value={description}
-                    onChange={(e) => handleDescriptionChange(e.target.value)}
-                    disabled={isLoading}
-                    maxLength={1200}
-                    placeholder="Describe your market, competition, revenue model, technology, and customer segment..."
-                    className="w-full rounded-xl bg-[#050507]/90 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {SAMPLE_PITCHES.map((sample) => (
-                  <button
-                    key={sample.name}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => loadPreset(sample)}
-                    className="px-3 py-1 rounded-lg text-xs font-mono text-slate-300 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {sample.tabLabel}
-                  </button>
-                ))}
-              </div>
-
-              <ErrorBanner error={error} />
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Launching Verification...
-                  </>
-                ) : (
-                  <>
-                    Launch Live Verification
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="lg:col-span-5 flex flex-col items-center justify-center gap-3">
-              <svg
-                viewBox="0 0 260 260"
-                className="w-full max-w-[260px] h-auto"
-                role="img"
-                aria-label={`Five-axis signal readiness radar showing ${signals.detectedCount} of 5 signals detected`}
-              >
-                {[0.33, 0.66, 1].map((scale) => (
-                  <polygon
-                    key={scale}
-                    points={pentagonPointsString(radarData.cx, radarData.cy, radarData.maxR * scale)}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.1)"
+            {/* Variant 14: Venture Quadrant Matrix */}
+            {formStyle === 14 && (
+              <>
+                <svg
+                  viewBox="0 0 280 260"
+                  className="w-full max-w-[280px] h-auto"
+                  role="img"
+                  aria-label={`Positioning matrix at ${quadrantData.xPct}, ${quadrantData.yPct} in ${quadrantData.quadrantLabel}`}
+                >
+                  {/* Outer coordinate box */}
+                  <rect
+                    x="34"
+                    y="26"
+                    width="212"
+                    height="192"
+                    fill="rgba(255,255,255,0.01)"
+                    stroke="rgba(255,255,255,0.12)"
                     strokeWidth="1"
                   />
-                ))}
 
-                {RADAR_AXES.map((axis, idx) => {
-                  const outer = pentagonPoint(radarData.cx, radarData.cy, radarData.maxR, idx);
-                  const labelPt = pentagonPoint(radarData.cx, radarData.cy, radarData.maxR + 20, idx);
-                  const active = Boolean(signals.items.find((item) => item.key === axis.key)?.value);
-                  return (
-                    <g key={axis.key}>
-                      <line
-                        x1={radarData.cx}
-                        y1={radarData.cy}
-                        x2={outer.x}
-                        y2={outer.y}
-                        stroke="rgba(255,255,255,0.08)"
-                        strokeWidth="1"
-                      />
-                      <text
-                        x={labelPt.x}
-                        y={labelPt.y}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        className="font-mono text-[10px] tracking-wider"
-                        fill={active ? '#D8C78E' : '#64748b'}
-                      >
-                        {axis.label}
-                      </text>
-                    </g>
-                  );
-                })}
+                  {/* Subtle dashed center axes */}
+                  <line x1="140" y1="26" x2="140" y2="218" stroke="rgba(255,255,255,0.12)" strokeDasharray="3 4" />
+                  <line x1="34" y1="122" x2="246" y2="122" stroke="rgba(255,255,255,0.12)" strokeDasharray="3 4" />
 
-                <motion.polygon
-                  initial={false}
-                  animate={{ points: radarData.points }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-                  fill="rgba(216,199,142,0.16)"
-                  stroke="#D8C78E"
-                  strokeWidth="1.5"
-                />
+                  {/* Corner quadrant labels */}
+                  <text x="42" y="208" className="font-mono text-[7px] tracking-wider" fill="#475569">
+                    CONCEPT
+                  </text>
+                  <text x="238" y="208" textAnchor="end" className="font-mono text-[7px] tracking-wider" fill="#475569">
+                    NARRATIVE
+                  </text>
+                  <text x="42" y="40" className="font-mono text-[7px] tracking-wider" fill="#475569">
+                    STRUCTURED
+                  </text>
+                  <text x="238" y="40" textAnchor="end" className="font-mono text-[7px] tracking-wider" fill="rgba(216,199,142,0.7)">
+                    DILIGENCE READY
+                  </text>
 
-                {radarData.vertices.map((pt, idx) => (
-                  <motion.circle
-                    key={RADAR_AXES[idx].key}
-                    initial={false}
-                    animate={{ cx: pt.x, cy: pt.y }}
-                    transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-                    r="3"
-                    fill="#D8C78E"
-                  />
-                ))}
-              </svg>
-
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                SIGNAL COVERAGE:{' '}
-                <span className="text-[#D8C78E]">
-                  {signals.detectedCount}/5 ({signalPct}%)
-                </span>
-              </p>
-            </div>
-          </form>
-        </motion.div>
-      )}
-
-      {/* Variant 10: Interactive Dossier Deck (Mouse-Spotlight + Card Stack) */}
-      {formStyle === 10 && (
-        <div className="max-w-2xl mx-auto pt-8 pb-2 relative">
-          <div className="flex items-end gap-1.5 pl-4 sm:pl-6 relative z-20 -mb-px">
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => {
-                setActiveTab('custom');
-                setDeckAnimKey(`custom-${Date.now()}`);
-                setName('');
-                setDescription('');
-                setError('');
-              }}
-              className={`px-4 py-2 rounded-t-xl border border-b-0 text-xs font-mono transition-colors cursor-pointer ${
-                activeTab === 'custom'
-                  ? 'bg-[#0A0A0D] border-white/15 text-[#D8C78E]'
-                  : 'bg-[#060608] border-white/8 text-slate-500 hover:text-slate-200'
-              }`}
-            >
-              Your Pitch
-            </button>
-            {SAMPLE_PITCHES.map((sample) => (
-              <button
-                key={sample.name}
-                type="button"
-                disabled={isLoading}
-                onClick={() => {
-                  loadPreset(sample);
-                  setDeckAnimKey(`${sample.name}-${Date.now()}`);
-                }}
-                className={`px-4 py-2 rounded-t-xl border border-b-0 text-xs font-mono transition-colors cursor-pointer ${
-                  activeTab === sample.name
-                    ? 'bg-[#0A0A0D] border-white/15 text-[#D8C78E]'
-                    : 'bg-[#060608] border-white/8 text-slate-500 hover:text-slate-200'
-                }`}
-              >
-                {sample.tabLabel}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-3xl border border-white/6 bg-white/[0.015] rotate-1 -translate-y-4 scale-[0.94]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-3xl border border-white/8 bg-white/[0.02] -rotate-1 -translate-y-2 scale-[0.97]"
-            />
-
-            <div
-              onMouseMove={handleDeckMouseMove}
-              onMouseLeave={handleDeckMouseLeave}
-              className="relative z-10 p-[1px] rounded-3xl transition-shadow"
-              style={{
-                background: spotlight.active
-                  ? `radial-gradient(280px circle at ${spotlight.x}px ${spotlight.y}px, rgba(216,199,142,0.35), rgba(255,255,255,0.10) 45%, rgba(255,255,255,0.06) 100%)`
-                  : 'rgba(255,255,255,0.10)',
-              }}
-            >
-              <form
-                onSubmit={handleSubmit}
-                className="rounded-[23px] bg-[#0A0A0D] p-7 sm:p-8 overflow-hidden"
-              >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={deckAnimKey}
-                    initial={{ opacity: 0, y: 10, scale: 0.99 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                    className="space-y-5"
+                  {/* Axis captions */}
+                  <text x="140" y="238" textAnchor="middle" className="font-mono text-[8px] tracking-[0.16em]" fill="#64748b">
+                    X: EVIDENCE DEPTH
+                  </text>
+                  <text
+                    x="16"
+                    y="122"
+                    textAnchor="middle"
+                    transform="rotate(-90 16 122)"
+                    className="font-mono text-[8px] tracking-[0.16em]"
+                    fill="#64748b"
                   >
-                    <div className="space-y-1.5">
-                      <label htmlFor="v10-startup-name" className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-                        Startup Name
-                      </label>
-                      <input
-                        id="v10-startup-name"
-                        type="text"
-                        value={name}
-                        onChange={(e) => handleNameChange(e.target.value)}
-                        disabled={isLoading}
-                        maxLength={100}
-                        placeholder="e.g., NexusDoc"
-                        className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
-                      />
-                    </div>
+                    Y: SIGNAL BREADTH
+                  </text>
 
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label htmlFor="v10-startup-desc" className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-                          Dossier Narrative
-                        </label>
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-1" title={`${signals.detectedCount}/5 signals detected`}>
-                            {signals.items.map((sig) => (
-                              <span
-                                key={sig.key}
-                                className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                                  sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
-                            {charCount}/1200
-                          </span>
-                        </div>
-                      </div>
-                      <textarea
-                        id="v10-startup-desc"
-                        rows={5}
-                        value={description}
-                        onChange={(e) => handleDescriptionChange(e.target.value)}
-                        disabled={isLoading}
-                        maxLength={1200}
-                        placeholder="Enter claims about your product, market size, competitors, and pricing model..."
-                        className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
-                      />
-                    </div>
+                  {/* Static benchmark anchor dots */}
+                  <g opacity="0.55">
+                    <circle cx="218" cy="56" r="2.5" fill="#94a3b8" />
+                    <text x="212" y="59" textAnchor="end" className="font-mono text-[7px]" fill="#94a3b8">
+                      Stripe
+                    </text>
+                    <circle cx="204" cy="172" r="2.5" fill="#94a3b8" />
+                    <text x="198" y="175" textAnchor="end" className="font-mono text-[7px]" fill="#94a3b8">
+                      PayZero
+                    </text>
+                  </g>
 
-                    <ErrorBanner error={error} />
+                  {/* Curved dashed trace from origin to live target */}
+                  <motion.path
+                    initial={false}
+                    animate={{
+                      d: `M 34 218 Q ${Math.round((34 + quadrantData.gridX) / 2)} ${quadrantData.gridY} ${quadrantData.gridX} ${quadrantData.gridY}`,
+                    }}
+                    transition={SPRING}
+                    fill="none"
+                    stroke="rgba(216,199,142,0.35)"
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
 
-                    <button
-                      type="submit"
-                      disabled={isLoading}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Verifying Dossier...
-                        </>
-                      ) : (
-                        <>
-                          Verify Dossier
-                          <ArrowRight className="w-4 h-4" />
-                        </>
-                      )}
-                    </button>
-                  </motion.div>
-                </AnimatePresence>
-              </form>
-            </div>
+                  {/* Live animated crosshair target reticle */}
+                  <motion.g
+                    initial={false}
+                    animate={{ x: quadrantData.gridX, y: quadrantData.gridY }}
+                    transition={SPRING}
+                  >
+                    <circle r="11" fill="rgba(216,199,142,0.12)" stroke="#D8C78E" strokeWidth="1" />
+                    <circle r="3" fill="#D8C78E" />
+                    <line x1="-16" y1="0" x2="-6" y2="0" stroke="#D8C78E" strokeWidth="1" />
+                    <line x1="6" y1="0" x2="16" y2="0" stroke="#D8C78E" strokeWidth="1" />
+                    <line x1="0" y1="-16" x2="0" y2="-6" stroke="#D8C78E" strokeWidth="1" />
+                    <line x1="0" y1="6" x2="0" y2="16" stroke="#D8C78E" strokeWidth="1" />
+                  </motion.g>
+                </svg>
+
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
+                  COORD: ({quadrantData.xPct}, {quadrantData.yPct}) ·{' '}
+                  <span className="text-[#D8C78E]">{quadrantData.quadrantLabel}</span>
+                </p>
+              </>
+            )}
+
+            {/* Variant 15: Exploded CAD Signal Prism */}
+            {formStyle === 15 && (
+              <>
+                <svg
+                  viewBox="0 0 280 260"
+                  className="w-full max-w-[280px] h-auto"
+                  role="img"
+                  aria-label={`Exploded CAD signal stack showing ${signals.detectedCount} of 5 layers active`}
+                >
+                  {/* Vertical center spine line with registration ticks */}
+                  <line
+                    x1="118"
+                    y1="26"
+                    x2="118"
+                    y2="234"
+                    stroke="rgba(255,255,255,0.1)"
+                    strokeWidth="1"
+                    strokeDasharray="2 4"
+                  />
+                  {PRISM_LAYERS.map((layer) => (
+                    <line
+                      key={`tick-${layer.key}`}
+                      x1="114"
+                      y1={layer.baseY}
+                      x2="122"
+                      y2={layer.baseY}
+                      stroke="rgba(255,255,255,0.16)"
+                      strokeWidth="1"
+                    />
+                  ))}
+
+                  {/* 5 stacked isometric diamond/rhombus planes */}
+                  {PRISM_LAYERS.map((layer) => {
+                    const active = isActive(layer.key);
+                    return (
+                      <motion.g
+                        key={layer.key}
+                        initial={false}
+                        animate={{ y: active ? -6 : 0 }}
+                        transition={SPRING}
+                      >
+                        <polygon
+                          points={`118,${layer.baseY - 22} 194,${layer.baseY} 118,${layer.baseY + 22} 42,${layer.baseY}`}
+                          fill={active ? 'rgba(216,199,142,0.16)' : 'rgba(255,255,255,0.015)'}
+                          stroke={active ? '#D8C78E' : 'rgba(255,255,255,0.14)'}
+                          strokeWidth={active ? '1.5' : '1'}
+                          strokeDasharray={active ? undefined : '4 3'}
+                        />
+
+                        {/* Right-side callout leader line when detected */}
+                        <motion.g
+                          initial={false}
+                          animate={{ opacity: active ? 1 : 0 }}
+                          transition={SPRING}
+                        >
+                          <line
+                            x1="194"
+                            y1={layer.baseY}
+                            x2="218"
+                            y2={layer.baseY}
+                            stroke="#D8C78E"
+                            strokeWidth="1"
+                          />
+                          <circle cx="194" cy={layer.baseY} r="2" fill="#D8C78E" />
+                          <text
+                            x="224"
+                            y={layer.baseY}
+                            dominantBaseline="middle"
+                            className="font-mono text-[9px] tracking-wider"
+                            fill="#D8C78E"
+                          >
+                            {layer.label} ✓
+                          </text>
+                        </motion.g>
+                      </motion.g>
+                    );
+                  })}
+                </svg>
+
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                  STACK INTEGRITY:{' '}
+                  <span className="text-[#D8C78E]">
+                    {signals.detectedCount} / 5 LAYERS
+                  </span>
+                </p>
+              </>
+            )}
           </div>
-        </div>
-      )}
+        </form>
+      </div>
 
-      {/* Temporary Floating Switcher Pill */}
+      {/* Bottom-center Blueprint Family Switcher Pill */}
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] overflow-x-auto flex items-center gap-1 rounded-full bg-[#09090B]/90 backdrop-blur-2xl border border-white/15 px-2.5 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.75)] whitespace-nowrap">
         <span className="text-[11px] font-mono text-slate-400 pr-1 shrink-0">Form:</span>
         {FORM_VARIANTS.map((variant) => {
@@ -1768,7 +1120,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
               type="button"
               onClick={() => setFormStyle(variant.id)}
               title={`${variant.id} · ${variant.name}`}
-              className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+              className={`px-2 h-6 shrink-0 rounded-full text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#D8C78E] text-[#050507]'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
@@ -1779,7 +1131,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
           );
         })}
         <span className="hidden md:inline-block text-[11px] font-mono text-[#D8C78E] pl-1.5 ml-0.5 border-l border-white/10 shrink-0">
-          {formStyle} · {activeVariantName}
+          {formStyle} · {activeMeta.name}
         </span>
       </div>
     </div>
