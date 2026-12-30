@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, CornerDownLeft, Loader2, Pencil } from 'lucide-react';
 import { validateStartupInput } from '@/lib/pipeline/validateInput';
 
 interface FormInputProps {
@@ -10,7 +10,7 @@ interface FormInputProps {
   isLoading: boolean;
 }
 
-type FormStyle = 9 | 11 | 12 | 13 | 14 | 15;
+type FormStyle = 7 | 9 | 11 | 12 | 13 | 14 | 15;
 
 interface SamplePitch {
   name: string;
@@ -45,6 +45,12 @@ const FORM_VARIANTS: {
   eyebrow: string;
   heading: string;
 }[] = [
+  {
+    id: 7,
+    name: 'Focus Flow',
+    eyebrow: '01 / 02 · VENTURE IDENTITY',
+    heading: 'What are you building?',
+  },
   {
     id: 9,
     name: 'Blueprint Radar',
@@ -220,13 +226,24 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
+  const [stage, setStage] = useState<1 | 2>(1);
 
   const signals = useMemo(() => detectSignals(name, description), [name, description]);
   const charCount = description.length;
+  const meetsMinChars = description.trim().length >= 25;
   const signalPct = Math.round((signals.detectedCount / 5) * 100);
   const hasName = name.trim().length > 1;
   const activeMeta =
-    FORM_VARIANTS.find((v) => v.id === formStyle) ?? FORM_VARIANTS[1];
+    FORM_VARIANTS.find((v) => v.id === formStyle) ?? FORM_VARIANTS[2];
+
+  const advanceToStage2 = () => {
+    if (name.trim().length < 2) {
+      setError('Please enter a startup name (at least 2 characters).');
+      return;
+    }
+    setError('');
+    setStage(2);
+  };
 
   const isActive = (key: string) =>
     Boolean(signals.items.find((item) => item.key === key)?.value);
@@ -330,6 +347,195 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
 
   return (
     <div className="w-full relative">
+      {/* Variant 7: Focus-Stage Conversational Flow (2-Step Animated Intake) */}
+      {formStyle === 7 && (
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-2xl mx-auto min-h-[380px] flex flex-col justify-center"
+        >
+          <div className="h-[2px] w-full bg-white/10 overflow-hidden mb-10">
+            <motion.div
+              className="h-full bg-[#D8C78E]"
+              initial={false}
+              animate={{ width: stage === 1 ? '50%' : '100%' }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </div>
+
+          <AnimatePresence mode="wait">
+            {stage === 1 ? (
+              <motion.div
+                key="v7-stage-1"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-8"
+              >
+                <div className="space-y-3">
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                    01 / 02 · VENTURE IDENTITY
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-display font-medium text-slate-300 tracking-tight">
+                    What are you building?
+                  </h2>
+                </div>
+
+                <div>
+                  <label htmlFor="v7-startup-name" className="sr-only">
+                    Startup Name
+                  </label>
+                  <input
+                    id="v7-startup-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        advanceToStage2();
+                      }
+                    }}
+                    disabled={isLoading}
+                    maxLength={100}
+                    placeholder="Company name"
+                    className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] pb-3 text-4xl sm:text-5xl font-display font-bold tracking-tight text-white placeholder-white/20 focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <ErrorBanner error={error} />
+
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={advanceToStage2}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      Continue
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                      Press Enter
+                      <CornerDownLeft className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SAMPLE_PITCHES.map((sample) => (
+                      <button
+                        key={sample.name}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => {
+                          loadPreset(sample);
+                          setStage(2);
+                        }}
+                        className="px-3 py-1.5 rounded-full text-xs font-sans text-slate-400 border border-white/10 bg-white/[0.02] hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {sample.tabLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="v7-stage-2"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-6"
+              >
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => {
+                      setError('');
+                      setStage(1);
+                    }}
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:border-[#D8C78E]/40 text-xs font-sans text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <span className="font-medium text-white truncate max-w-[200px]">
+                      {name.trim() || 'Untitled Venture'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#D8C78E] font-mono text-[10px] uppercase tracking-wider">
+                      <Pencil className="w-3 h-3" />
+                      Edit
+                    </span>
+                  </button>
+
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                    02 / 02 · CORE THESIS
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+                    Pitch your thesis.
+                  </h2>
+                </div>
+
+                <div>
+                  <label htmlFor="v7-startup-desc" className="sr-only">
+                    Core thesis description
+                  </label>
+                  <textarea
+                    id="v7-startup-desc"
+                    value={description}
+                    onChange={(e) => handleDescriptionChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={1200}
+                    placeholder="What problem do you solve, who pays for it, and why do you win?"
+                    className="w-full min-h-[150px] bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-3 text-lg text-slate-100 placeholder-white/20 leading-relaxed focus:outline-none resize-none transition-colors font-sans"
+                  />
+                </div>
+
+                <ErrorBanner error={error} />
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1.5" title={`${signals.detectedCount}/5 signals detected`}>
+                      {signals.items.map((sig) => (
+                        <span
+                          key={sig.key}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
+                          }`}
+                          title={`${sig.label}${sig.value ? `: ${sig.value}` : ''}`}
+                        />
+                      ))}
+                    </div>
+                    <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-slate-300' : 'text-slate-500'}`}>
+                      {charCount} / 1200
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Running Audit...
+                      </>
+                    ) : (
+                      <>
+                        Run Diligence Audit
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </form>
+      )}
+
+      {formStyle !== 7 && (
       <div className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] relative overflow-hidden">
         {/* Shared 32px emerald-gold drafting grid */}
         <div
@@ -1108,6 +1314,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
           </div>
         </form>
       </div>
+      )}
 
       {/* Bottom-center Blueprint Family Switcher Pill */}
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] overflow-x-auto flex items-center gap-1 rounded-full bg-[#09090B]/90 backdrop-blur-2xl border border-white/15 px-2.5 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.75)] whitespace-nowrap">
