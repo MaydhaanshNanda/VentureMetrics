@@ -15,6 +15,7 @@ import {
 } from '@/components/LandingSections';
 
 import { evaluateStartupAction, getPitchHashAction } from './actions';
+import { validateStartupInput } from '@/lib/pipeline/validateInput';
 import { EvaluationResult } from '@/types';
 import { useAuth, useUser } from "@clerk/nextjs";
 import { useConvex, useMutation, useQuery } from "convex/react";
@@ -52,18 +53,24 @@ export default function Home() {
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
   const [startupName, setStartupName] = useState('');
   const [result, setResult] = useState<EvaluationResult | null>(null);
-  const [localHistory, setLocalHistory] = useState<EvaluationResult[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const stored = localStorage.getItem('startup_evaluator_history');
-      return stored ? JSON.parse(stored) : [];
-    } catch (e) {
-      console.error('Failed to parse history from localStorage', e);
-      return [];
-    }
-  });
+  const [localHistory, setLocalHistory] = useState<EvaluationResult[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+
+  // Hydrate localStorage history after mount to prevent SSR/client hydration mismatches
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = localStorage.getItem('startup_evaluator_history');
+        if (stored) {
+          setLocalHistory(JSON.parse(stored));
+        }
+      } catch (e) {
+        console.error('Failed to parse history from localStorage', e);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Sync Clerk user to Convex on sign-in
   useEffect(() => {
@@ -111,6 +118,16 @@ export default function Home() {
     description: string,
     options?: { forceRefresh?: boolean }
   ) => {
+    const validation = validateStartupInput(name, description);
+    if (!validation.valid) {
+      setError(
+        validation.reason ||
+          'Please enter a valid startup name and description.'
+      );
+      setStep('input');
+      return;
+    }
+
     setStartupName(name);
     setError(null);
     setStep('loading');
@@ -457,6 +474,7 @@ export default function Home() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              className="pt-24 sm:pt-28"
             >
               <LoadingSkeleton startupName={startupName} />
             </motion.div>
@@ -468,6 +486,7 @@ export default function Home() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              className="pt-24 sm:pt-28"
             >
               <Dashboard
                 result={result}
