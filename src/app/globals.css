@@ -121,6 +121,52 @@ body {
   color: var(--text-primary);
 }
 
+@keyframes aiLoaderSpin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+@keyframes aiLoaderLetter {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.06);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-ai-loader-orbit {
+  will-change: transform;
+  transform: translateZ(0);
+  animation: aiLoaderSpin 3.6s linear infinite;
+}
+
+.animate-ai-loader-letter {
+  will-change: opacity, transform;
+  animation: aiLoaderLetter 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ai-loader-orbit,
+  .animate-ai-loader-letter {
+    animation: none;
+  }
+  .animate-ai-loader-letter {
+    opacity: 0.92;
+  }
+}
+
 /* Circular score ring */
 .score-ring {
   stroke-dasharray: 283;
