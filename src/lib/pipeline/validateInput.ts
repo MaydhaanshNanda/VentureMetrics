@@ -101,7 +101,6 @@ export function validateStartupInput(
     };
   }
 
-  // Name-level profanity or repeated character spam
   const nameLower = trimmedName.toLowerCase();
   const nameTokens = nameLower.match(/[a-z]{2,}/g) ?? [];
   if (
@@ -111,7 +110,6 @@ export function validateStartupInput(
     return { valid: false, reason: DEFAULT_REJECTION };
   }
 
-  // Tokenize description into lowercase alphabetic words
   const words = trimmedDesc.toLowerCase().match(/[a-z]{2,}/g) ?? [];
   const totalWords = words.length;
 
