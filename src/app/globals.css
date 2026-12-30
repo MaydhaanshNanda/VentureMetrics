@@ -44,41 +44,6 @@ body {
   background: #343834;
 }
 
-/* Surface helpers */
-.glass-panel {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-}
-
-.glass-panel-hover {
-  transition: background-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.glass-panel-hover:hover {
-  background: var(--card-bg-elevated);
-  border-color: rgba(242, 242, 238, 0.14);
-}
-
-.premium-glass-card {
-  position: relative;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  overflow: hidden;
-  transition: background-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.premium-glass-card:hover {
-  border-color: rgba(242, 242, 238, 0.14);
-}
-
-/* Disabled legacy decorative overlays kept as inert classes if referenced */
-.ambient-specular,
-.reflection-overlay,
-.gradient-bg-glow {
-  display: none;
-}
-
 .glass-input {
   background: #090b0a;
   border: 1px solid rgba(242, 242, 238, 0.1);
@@ -174,9 +139,4 @@ body {
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
   transition: stroke-dashoffset 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.text-glow,
-.text-glow-platinum {
-  text-shadow: none;
 }
