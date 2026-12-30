@@ -41,7 +41,6 @@ export default function Home() {
     isConvexAuthenticated ? {} : "skip"
   );
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
-  const [bgStyle, setBgStyle] = useState<1 | 2>(2);
   const [startupName, setStartupName] = useState('');
   const [result, setResult] = useState<EvaluationResult | null>(null);
   const [localHistory, setLocalHistory] = useState<EvaluationResult[]>([]);
@@ -351,21 +350,19 @@ export default function Home() {
               )}
 
               <div className="relative space-y-28 md:space-y-36">
-                {bgStyle === 2 && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-16 -bottom-16 left-1/2 -translate-x-1/2 w-screen -z-10"
-                    style={{
-                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M56 0.5H0.5V56' fill='none' stroke='rgba(242,242,238,0.11)' stroke-width='1' stroke-dasharray='1.5 4.5' stroke-linecap='round'/%3E%3Ccircle cx='0.5' cy='0.5' r='1.1' fill='rgba(216,199,142,0.28)'/%3E%3C/svg%3E")`,
-                      backgroundSize: 'clamp(44px, 3.88vw, 68px) clamp(44px, 3.88vw, 68px)',
-                      backgroundPosition: 'top center',
-                      WebkitMaskImage:
-                        'linear-gradient(to bottom, transparent 0%, black 4%, black 97%, transparent 100%)',
-                      maskImage:
-                        'linear-gradient(to bottom, transparent 0%, black 4%, black 97%, transparent 100%)',
-                    }}
-                  />
-                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-16 -bottom-16 left-1/2 -translate-x-1/2 w-screen -z-10"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M56 0.5H0.5V56' fill='none' stroke='rgba(242,242,238,0.11)' stroke-width='1' stroke-dasharray='1.5 4.5' stroke-linecap='round'/%3E%3Ccircle cx='0.5' cy='0.5' r='1.1' fill='rgba(216,199,142,0.28)'/%3E%3C/svg%3E")`,
+                    backgroundSize: 'clamp(44px, 3.88vw, 68px) clamp(44px, 3.88vw, 68px)',
+                    backgroundPosition: 'top center',
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, transparent 0%, black 3%, black 100%)',
+                    maskImage:
+                      'linear-gradient(to bottom, transparent 0%, black 3%, black 100%)',
+                  }}
+                />
 
                 <LandingShowcase />
 
@@ -481,32 +478,6 @@ export default function Home() {
         <HeroTransitionShowcase>{mainAndFooter}</HeroTransitionShowcase>
       ) : (
         mainAndFooter
-      )}
-
-      {step === 'input' && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#0B0D0C]/90 backdrop-blur-xl border border-white/12 px-3 py-1.5 shadow-2xl flex items-center gap-1.5 text-xs font-mono">
-          <span className="text-[#72766F] pr-1">BG:</span>
-          {([
-            { id: 1 as const, label: 'Normal' },
-            { id: 2 as const, label: 'Dotted Grid' },
-          ]).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setBgStyle(opt.id)}
-              className={`h-6 px-2.5 rounded-full transition-colors cursor-pointer ${
-                bgStyle === opt.id
-                  ? 'bg-[#D8C78E] text-[#060706] font-semibold'
-                  : 'text-[#A8ABA4] hover:text-[#F2F2EE]'
-              }`}
-            >
-              {opt.id}
-            </button>
-          ))}
-          <span className="text-[#A8ABA4] pl-1.5 border-l border-white/10">
-            {bgStyle === 1 ? 'Normal' : 'Dotted Grid'}
-          </span>
-        </div>
       )}
     </div>
   );
