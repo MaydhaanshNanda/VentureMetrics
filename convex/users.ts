@@ -1,7 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
-// Upsert the currently authenticated user using server-verified Clerk JWT identity
 export const upsertUser = mutation({
   args: {
     email: v.string(),
@@ -39,7 +38,6 @@ export const upsertUser = mutation({
   },
 });
 
-// Get the currently authenticated user
 export const getMe = query({
   args: {},
   handler: async (ctx) => {
