@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Sparkles, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GlassCard from './GlassCard';
@@ -83,17 +83,8 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
   const [descFocused, setDescFocused] = useState(false);
   const [hoveredExampleIdx, setHoveredExampleIdx] = useState<number | null>(null);
 
-  // Real-time analysis metrics state derived from inputs
-  const [analysis, setAnalysis] = useState({
-    market: '',
-    industry: '',
-    revenueModel: '',
-    businessType: '',
-    audience: ''
-  });
-
-  // Calculate live heuristics whenever name or description changes
-  useEffect(() => {
+  // Real-time analysis metrics derived from inputs via useMemo (no cascading renders)
+  const analysis = useMemo(() => {
     const text = (name + ' ' + description).toLowerCase();
 
     let market = '';
@@ -169,13 +160,13 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
       audience = 'SMEs & Startup Teams';
     }
 
-    setAnalysis({
+    return {
       market,
       industry,
       revenueModel,
       businessType,
       audience
-    });
+    };
   }, [name, description]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -370,7 +361,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
                       >
                         <div className="space-y-1">
                           <p className="text-[11px] text-white font-medium leading-normal tracking-wide">
-                            "{ex.title}"
+                            &ldquo;{ex.title}&rdquo;
                           </p>
                           <AnimatePresence initial={false}>
                             {isHovered && (

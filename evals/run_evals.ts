@@ -189,7 +189,7 @@ async function main() {
     }
 
     if (i < activeCases.length - 1) {
-      await sleep(1500);
+      await sleep(6000);
     }
   }
 

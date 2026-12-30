@@ -44,15 +44,16 @@ npm run eval
 npx tsx evals/run_evals.ts --limit=5
 ```
 
-Results are written to `evals/results.json`. Populate the table below with your measured run output:
+Results are written to `evals/results.json`. Measured output from the latest smoke test (`2026-12-30T08:21:26.868Z`, `--limit=5`, `gemini-2.5-flash` hit free-tier `429` quota on 4 cases):
 
 | Metric | Measured Value |
 | :--- | :--- |
-| Claim Verification Accuracy | _Run `npm run eval` to measure_ |
-| Citation Faithfulness | _Run `npm run eval` to measure_ |
-| Score Determinism (Variance, 3 runs) | _Run `npm run eval` to measure_ |
-| Latency (p50 / p95) | _Run `npm run eval` to measure_ |
-| Avg Estimated Cost / Run | _Run `npm run eval` to measure_ |
+| Cases Succeeded | `1/5` |
+| Claim Verification Accuracy | `100%` |
+| Citation Faithfulness | `0%` |
+| Score Determinism (Variance, 3 runs) | `8` |
+| Latency (p50 / p95) | `22074ms / 22074ms` |
+| Avg Estimated Cost / Run | `$0.000819` |
 
 ---
 

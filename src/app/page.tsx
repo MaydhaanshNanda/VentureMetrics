@@ -11,7 +11,7 @@ import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
 
 import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { EvaluationResult } from '@/types';
-import { SignInButton, SignUpButton, UserButton, useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { useConvex, useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
@@ -24,8 +24,7 @@ import {
   Users,
   ShieldCheck,
   Compass,
-  Award,
-  ArrowRight
+  Award
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -45,59 +44,36 @@ export default function Home() {
   );
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
   const [startupName, setStartupName] = useState('');
-  const [startupDescription, setStartupDescription] = useState('');
   const [result, setResult] = useState<EvaluationResult | null>(null);
-  const [localHistory, setLocalHistory] = useState<EvaluationResult[]>([]);
+  const [localHistory, setLocalHistory] = useState<EvaluationResult[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const stored = localStorage.getItem('startup_evaluator_history');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      console.error('Failed to parse history from localStorage', e);
+      return [];
+    }
+  });
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
-  // Mouse spotlight positioning and parallax depth offsets
+  // Mouse spotlight positioning
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [windowSize, setWindowSize] = useState({ width: 1200, height: 800 });
-  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-
-    const handleResize = () => {
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-    };
-
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
 
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('scroll', handleScroll);
     window.addEventListener('mousemove', handleMouseMove);
-
     return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
-  const parallaxX = (mousePosition.x - windowSize.width / 2) * 0.015;
-  const parallaxY = (mousePosition.y - windowSize.height / 2) * 0.015;
-
-  // Load history from LocalStorage on client mount (used when signed out)
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('startup_evaluator_history');
-      if (stored) {
-        setLocalHistory(JSON.parse(stored));
-      }
-    } catch (e) {
-      console.error('Failed to parse history from localStorage', e);
-    }
-  }, []);
   // Sync Clerk user to Convex on sign-in
   useEffect(() => {
     if (!isSignedIn || !clerkId || !user) return;
@@ -137,7 +113,6 @@ export default function Home() {
     options?: { forceRefresh?: boolean }
   ) => {
     setStartupName(name);
-    setStartupDescription(description);
     setError(null);
     setStep('loading');
     setIsPending(true);
@@ -268,7 +243,6 @@ export default function Home() {
   const handleSelectHistoryItem = (item: EvaluationResult) => {
     setResult(item);
     setStartupName(item.startupName);
-    setStartupDescription(item.startupDescription);
     setError(null);
     setStep('result');
   };
@@ -282,20 +256,6 @@ export default function Home() {
     setResult(null);
     setError(null);
     setStep('input');
-  };
-
-  const handleViewSample = () => {
-    handleStartEvaluation(
-      "NexusDoc",
-      "An agentic AI documentation assistant that crawls software repositories, traces execution graphs, and generates interactive developer portals with self-updating code examples."
-    );
-  };
-
-  const handleScrollToForm = () => {
-    const element = document.getElementById('evaluation-form');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   // Framer Motion entry animations
@@ -356,7 +316,7 @@ export default function Home() {
                     Tell us about your startup.
                   </h2>
                   <p className="text-lg md:text-[22px] text-[#A1A1AA] leading-relaxed font-sans font-normal max-w-[760px] mx-auto">
-                    We'll analyze your idea across market demand, competition, scalability, revenue potential, execution risk, and much more—then generate a comprehensive venture intelligence report in seconds.
+                    We&apos;ll analyze your idea across market demand, competition, scalability, revenue potential, execution risk, and much more—then generate a comprehensive venture intelligence report in seconds.
                   </p>
                 </div>
 
@@ -370,7 +330,7 @@ export default function Home() {
                     Venture Intelligence Report
                   </span>
                   <h2 className="text-2xl md:text-3xl font-bold font-display text-white">
-                    You'll receive
+                    You&apos;ll receive
                   </h2>
                   <p className="text-sm text-slate-400 leading-relaxed font-sans">
                     A comprehensive, multi-dimensional assessment of your business model before you write a single line of code.
