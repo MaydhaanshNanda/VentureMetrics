@@ -64,8 +64,37 @@ export async function retrieveEvidence(
   const seenUrls = new Set<string>();
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
-  let modelUsed = 'gemini-2.5-flash';
+  let modelUsed = 'tavily';
 
+  const hasTavilyKey = Boolean(process.env.TAVILY_API_KEY?.trim());
+
+  // Primary: Tavily live web search (saves a Gemini call per pitch & yields real URLs + verbatim snippets)
+  if (hasTavilyKey) {
+    const tavilyBatches = await Promise.all(
+      claims.slice(0, 6).map((c) => fetchTavilyFallback(c.searchQuery, c.id))
+    );
+    for (const batch of tavilyBatches) {
+      for (const item of batch) {
+        if (!seenUrls.has(item.sourceUrl)) {
+          seenUrls.add(item.sourceUrl);
+          evidence.push(item);
+        }
+      }
+    }
+
+    if (evidence.length > 0) {
+      return {
+        evidence: evidence.slice(0, 20),
+        modelUsed: 'tavily',
+        inputTokens: 0,
+        outputTokens: 0,
+        latencyMs: Date.now() - start,
+      };
+    }
+  }
+
+  // Fallback: Gemini Google Search Grounding (only when TAVILY_API_KEY is missing or Tavily returned 0 results)
+  modelUsed = 'gemini-2.5-flash';
   const claimsList = claims
     .map(
       (c) =>
@@ -141,22 +170,7 @@ ${claimsList}`;
       });
     }
   } catch (err) {
-    console.warn('Google Search Grounding failed, trying Tavily fallback:', err);
-  }
-
-  // Optional Tavily fallback if no evidence retrieved (or per claim without evidence)
-  if (process.env.TAVILY_API_KEY && evidence.length === 0) {
-    const tavilyBatches = await Promise.all(
-      claims.slice(0, 5).map((c) => fetchTavilyFallback(c.searchQuery, c.id))
-    );
-    for (const batch of tavilyBatches) {
-      for (const item of batch) {
-        if (!seenUrls.has(item.sourceUrl)) {
-          seenUrls.add(item.sourceUrl);
-          evidence.push(item);
-        }
-      }
-    }
+    console.warn('Google Search Grounding failed:', err);
   }
 
   return {
