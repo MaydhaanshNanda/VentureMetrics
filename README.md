@@ -44,16 +44,16 @@ npm run eval
 npx tsx evals/run_evals.ts --limit=5
 ```
 
-Results are written to `evals/results.json`. Measured output from the latest smoke test (`2026-12-30T08:21:26.868Z`, `--limit=5`, `gemini-2.5-flash` hit free-tier `429` quota on 4 cases):
+Results are written to `evals/results.json`. Measured output from the latest benchmark run (`2026-12-30T10:40:51.605Z`, `--limit=10`):
 
 | Metric | Measured Value |
 | :--- | :--- |
-| Cases Succeeded | `1/5` |
-| Claim Verification Accuracy | `100%` |
-| Citation Faithfulness | `0%` |
-| Score Determinism (Variance, 3 runs) | `8` |
-| Latency (p50 / p95) | `22074ms / 22074ms` |
-| Avg Estimated Cost / Run | `$0.000819` |
+| Cases Succeeded | `9/10` |
+| Claim Verification Accuracy | `72.6%` |
+| Citation Faithfulness | `100%` |
+| Score Determinism (Variance, 3 runs) | `0.25` |
+| Latency (p50 / p95) | `22952ms / 103726ms` |
+| Avg Estimated Cost / Run | `$0.001403` |
 
 ---
 
