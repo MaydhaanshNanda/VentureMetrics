@@ -22,7 +22,6 @@ export const AiLoader: React.FC<AiLoaderProps> = ({
       className={`relative inline-flex items-center justify-center select-none ${className}`}
       style={{ width: size, height: size }}
     >
-      {/* Static subtle rim */}
       <div
         aria-hidden="true"
         className="absolute inset-0 rounded-full"
@@ -32,7 +31,7 @@ export const AiLoader: React.FC<AiLoaderProps> = ({
         }}
       />
 
-      {/* GPU-composited rotating crescent glow (transform-only, zero repaint jank) */}
+      {/* Transform-only orbit to avoid repaints */}
       <div
         aria-hidden="true"
         className="absolute inset-0 rounded-full animate-ai-loader-orbit"
@@ -46,7 +45,6 @@ export const AiLoader: React.FC<AiLoaderProps> = ({
         }}
       />
 
-      {/* Crisp inner rotating sheen */}
       <div
         aria-hidden="true"
         className="absolute inset-[1px] rounded-full animate-ai-loader-orbit"
@@ -56,7 +54,6 @@ export const AiLoader: React.FC<AiLoaderProps> = ({
         }}
       />
 
-      {/* Smooth letter pulse */}
       <div className="relative z-10 flex items-center justify-center font-sans text-sm font-medium tracking-[0.01em]">
         {letters.map((letter, index) => (
           <span
