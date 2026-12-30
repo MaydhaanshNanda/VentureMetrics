@@ -1,24 +1,23 @@
+import ScrollReveal from './ScrollReveal';
+
 const PIPELINE_STAGES = [
   {
     id: '01',
-    title: 'Extract Atomic Claims',
-    description:
-      'Splits any pitch into 5–8 testable assertions across market, competition, business model, and tech.',
-    trace: 'extractClaims.ts · 5–8 atomic assertions · JSON schema',
+    title: 'Extract claims',
+    description: 'Splits any pitch into 5–8 testable assertions.',
+    trace: 'extractClaims.ts · JSON schema',
   },
   {
     id: '02',
-    title: 'Live Web Retrieval',
-    description:
-      'Queries Tavily live web search (with Gemini Search Grounding fallback) to pull 15–18 external sources and verbatim snippets.',
-    trace: 'retrieveEvidence.ts · Tavily primary · 15–18 live sources',
+    title: 'Live retrieval',
+    description: 'Pulls 15–18 sources via Tavily (Gemini fallback).',
+    trace: 'retrieveEvidence.ts · 15–18 sources',
   },
   {
     id: '03',
-    title: 'Verify & Score Deterministically',
-    description:
-      'Labels every claim Supported, Partially Supported, Unsupported, or Contradicted, strips any unverified URLs, and computes scores via a transparent TypeScript rubric.',
-    trace: 'scoring.ts · URL allowlist check · 35 / 30 / 25 / 10 weights',
+    title: 'Verify & score',
+    description: 'Strips unverified URLs and scores with fixed weights.',
+    trace: 'scoring.ts · 35 / 30 / 25 / 10',
   },
 ] as const;
 
@@ -27,48 +26,42 @@ const FEATURE_MODULES = [
     num: '01',
     coord: 'A1',
     title: 'Claim extraction',
-    detail:
-      'Parses each pitch into 5–8 atomic, verifiable claims across market, competition, business model, and technology.',
-    mechanism: '5–8 atomic claims',
+    detail: '5–8 testable claims per pitch.',
+    mechanism: '5–8 claims',
   },
   {
     num: '02',
     coord: 'A2',
     title: 'Live web citations',
-    detail:
-      'Retrieves external sources via Tavily live web search (with Gemini Search Grounding fallback) and quotes verbatim snippets.',
+    detail: 'Tavily search (Gemini fallback) with verbatim quotes.',
     mechanism: 'Tavily + Grounding',
   },
   {
     num: '03',
     coord: 'A3',
     title: 'Deterministic scoring',
-    detail:
-      'Fixed rubric weights computed in TypeScript with point-by-point breakdowns rather than LLM guesses.',
+    detail: 'Fixed TypeScript rubric, no LLM guesses.',
     mechanism: 'scoring.ts',
   },
   {
     num: '04',
     coord: 'B1',
     title: 'Risk matrix',
-    detail:
-      'Regulatory, execution, and market entry risks ranked by impact alongside mitigation steps.',
+    detail: 'Key risks ranked by severity and mitigation.',
     mechanism: '3-tier severity',
   },
   {
     num: '05',
     coord: 'B2',
     title: 'Competitor verification',
-    detail:
-      'Direct and indirect competitors mapped against live search results with differentiation notes.',
+    detail: 'Live SERP mapping of direct and indirect rivals.',
     mechanism: 'live SERP',
   },
   {
     num: '06',
     coord: 'B3',
     title: 'Pipeline telemetry',
-    detail:
-      'Stage latencies, token counts, estimated run cost, sources retrieved, and Convex SHA-256 cache hits.',
+    detail: 'Latency, tokens, cost, and cache hits.',
     mechanism: 'SHA-256 cache',
   },
 ] as const;
@@ -106,14 +99,27 @@ export default function LandingShowcase() {
       >
         <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
           <span className="font-mono text-xs text-[#D8C78E] block">Pipeline</span>
-          <h2
+          <ScrollReveal
             id="how-it-works-heading"
-            className="text-4xl md:text-5xl font-semibold font-display text-[#F2F2EE] tracking-tight leading-[1.08]"
+            mode="scrub"
+            splitBy="words"
+            effect="fade"
+            highlightColor="#D8C78E"
+            baseOpacity={0.12}
+            baseRotation={2}
+            enableBlur={true}
+            blurStrength={4}
+            stagger={0.05}
+            smoothing={0.25}
+            rotationEnd="center 35%"
+            wordAnimationEnd="center 35%"
+            containerClassName="m-0"
+            textClassName="text-4xl md:text-5xl font-semibold font-display text-[#F2F2EE] tracking-tight leading-[1.08]"
           >
             Three stages. Zero invented citations.
-          </h2>
+          </ScrollReveal>
           <p className="text-sm text-[#A8ABA4] font-sans leading-relaxed max-w-sm">
-            Every evaluation isolates claims, pulls live web evidence, and applies deterministic TypeScript math.
+            Isolates claims, checks live sources, scores in TypeScript.
           </p>
         </div>
 
@@ -121,7 +127,7 @@ export default function LandingShowcase() {
           {PIPELINE_STAGES.map((stage) => (
             <article key={stage.id} className="py-10 md:py-12 space-y-5">
               <div className="flex items-baseline gap-6">
-                <span className="text-6xl font-light font-display text-[#D8C78E]/25 tabular-nums leading-none select-none">
+                <span className="text-6xl font-bold font-display text-[#D8C78E] tabular-nums leading-none select-none">
                   {stage.id}
                 </span>
                 <div className="space-y-3 max-w-lg">
@@ -131,7 +137,7 @@ export default function LandingShowcase() {
                   <p className="text-sm md:text-base text-[#A8ABA4] font-sans leading-relaxed">
                     {stage.description}
                   </p>
-                  <p className="font-mono text-xs text-[#72766F] pt-1">
+                  <p className="font-mono text-sm text-[#8E928A] pt-1">
                     {stage.trace}
                   </p>
                 </div>
@@ -149,12 +155,24 @@ export default function LandingShowcase() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div className="space-y-1.5">
             <span className="font-mono text-xs text-[#D8C78E] block">Coordinate matrix</span>
-            <h2
+            <ScrollReveal
               id="features-heading"
-              className="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight"
+              mode="scrub"
+              splitBy="words"
+              effect="fade"
+              highlightColor="#D8C78E"
+              baseOpacity={0.12}
+              baseRotation={0}
+              enableBlur={true}
+              blurStrength={4}
+              stagger={0.05}
+              smoothing={0.25}
+              wordAnimationEnd="center 40%"
+              containerClassName="m-0"
+              textClassName="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight"
             >
               What each evaluation includes
-            </h2>
+            </ScrollReveal>
           </div>
           <span className="font-mono text-xs text-[#72766F]">A1 — B3</span>
         </div>
@@ -184,7 +202,7 @@ export default function LandingShowcase() {
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-transparent group-hover:border-[#D8C78E] transition-colors"
               />
-              <div className="flex items-center justify-between font-mono text-[10px] text-[#72766F]">
+              <div className="flex items-center justify-between font-mono text-xs text-[#72766F]">
                 <span className="text-[#D8C78E] tabular-nums">{mod.num}</span>
                 <span>{mod.coord}</span>
               </div>
@@ -196,7 +214,7 @@ export default function LandingShowcase() {
                   {mod.detail}
                 </p>
               </div>
-              <div className="font-mono text-[11px] text-[#72766F] pt-1">
+              <div className="font-mono text-xs text-[#8E928A] pt-1">
                 {mod.mechanism}
               </div>
             </div>
@@ -212,12 +230,24 @@ export default function LandingShowcase() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div className="space-y-1.5">
             <span className="font-mono text-xs text-[#D8C78E] block">Benchmarks</span>
-            <h2
+            <ScrollReveal
               id="benchmarks-heading"
-              className="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight"
+              mode="scrub"
+              splitBy="words"
+              effect="fade"
+              highlightColor="#D8C78E"
+              baseOpacity={0.12}
+              baseRotation={0}
+              enableBlur={true}
+              blurStrength={4}
+              stagger={0.05}
+              smoothing={0.25}
+              wordAnimationEnd="bottom bottom"
+              containerClassName="m-0"
+              textClassName="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight"
             >
               Measured across live search runs
-            </h2>
+            </ScrollReveal>
           </div>
           <span className="font-mono text-xs text-[#72766F]">evals/results.json</span>
         </div>
