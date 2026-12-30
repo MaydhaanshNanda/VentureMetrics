@@ -51,7 +51,6 @@ export async function evaluateStartupAction(
   try {
     const ai = new GoogleGenAI({ apiKey });
 
-    // Stage 1: Claim & Entity Extraction (includes semantic pitch validity gate)
     const stage1 = await extractClaims(ai, trimmedName, trimmedDescription);
 
     if (!stage1.isValidStartupPitch || stage1.claims.length === 0) {
@@ -63,10 +62,8 @@ export async function evaluateStartupAction(
       };
     }
 
-    // Stage 2: Live Evidence Retrieval (Google Search Grounding + optional Tavily fallback)
     const stage2 = await retrieveEvidence(ai, trimmedName, stage1.claims);
 
-    // Stage 3: Claim Verification & Qualitative Synthesis
     const stage3 = await verifyClaims(
       ai,
       trimmedName,
@@ -75,7 +72,7 @@ export async function evaluateStartupAction(
       stage2.evidence
     );
 
-    // Deterministic Scoring (never guessed by Gemini)
+    // Scores are computed deterministically instead of guessed by the model
     const scores = computeDeterministicScores({
       claims: stage3.claims,
       revenueModels: stage3.revenueModels,
