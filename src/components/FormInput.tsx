@@ -10,7 +10,7 @@ interface FormInputProps {
   isLoading: boolean;
 }
 
-type FormStyle = 7 | 8 | 9 | 11 | 12 | 13 | 14 | 15;
+type FormStyle = 7 | 8 | 9 | 11 | 12 | 13 | 14 | 15 | 16;
 
 interface SamplePitch {
   name: string;
@@ -93,6 +93,12 @@ const FORM_VARIANTS: {
     eyebrow: 'STRUCTURAL LAYERS',
     heading: 'Assemble your venture stack.',
   },
+  {
+    id: 16,
+    name: 'Caliper Workbench',
+    eyebrow: 'DILIGENCE WORKBENCH // CALIPER MODE',
+    heading: 'Measure your pitch before investors do.',
+  },
 ];
 
 const SIGNAL_AXES = [
@@ -127,6 +133,43 @@ const PRISM_LAYERS = [
   { key: 'competition', label: 'CMP', baseY: 94 },
   { key: 'market', label: 'MKT', baseY: 60 },
 ] as const;
+
+const RULER_TICKS = Array.from({ length: 101 }, (_, i) => i);
+const RULER_LABELS = [0, 20, 40, 60, 80, 100] as const;
+
+function buildWaveformPath(
+  width: number,
+  midY: number,
+  amplitude: number,
+  phase: number,
+  freqFactor: number
+) {
+  const segments = 14;
+  const stepX = width / segments;
+  let d = `M 0 ${midY.toFixed(2)}`;
+  for (let i = 0; i < segments; i++) {
+    const x1 = i * stepX + stepX * 0.35;
+    const x2 = i * stepX + stepX * 0.65;
+    const x = (i + 1) * stepX;
+    const env1 = Math.sin(((i + 0.35) / segments) * Math.PI);
+    const env2 = Math.sin(((i + 0.65) / segments) * Math.PI);
+    const envEnd = Math.sin(((i + 1) / segments) * Math.PI);
+    const w1 =
+      Math.sin((i + 0.35) * freqFactor + phase) * 0.72 +
+      Math.sin((i + 0.35) * freqFactor * 2.15 + phase * 1.4) * 0.28;
+    const w2 =
+      Math.sin((i + 0.65) * freqFactor + phase) * 0.72 +
+      Math.sin((i + 0.65) * freqFactor * 2.15 + phase * 1.4) * 0.28;
+    const wEnd =
+      Math.sin((i + 1) * freqFactor + phase) * 0.72 +
+      Math.sin((i + 1) * freqFactor * 2.15 + phase * 1.4) * 0.28;
+    const y1 = midY - w1 * amplitude * (0.2 + env1 * 0.8);
+    const y2 = midY - w2 * amplitude * (0.2 + env2 * 0.8);
+    const y = midY - wEnd * amplitude * (0.2 + envEnd * 0.8);
+    d += ` C ${x1.toFixed(2)} ${y1.toFixed(2)}, ${x2.toFixed(2)} ${y2.toFixed(2)}, ${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return d;
+}
 
 function pentagonPoint(cx: number, cy: number, radius: number, index: number) {
   const angle = (-90 + index * 72) * (Math.PI / 180);
@@ -231,7 +274,7 @@ function ErrorBanner({ error }: { error: string }) {
 }
 
 export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
-  const [formStyle, setFormStyle] = useState<FormStyle>(11);
+  const [formStyle, setFormStyle] = useState<FormStyle>(16);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
@@ -321,6 +364,25 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
 
     return { xPct, yPct, gridX, gridY, quadrantLabel };
   }, [depthRatio, hasName, description, signals.detectedCount]);
+
+  // Variant 16: Continuous Vernier caliper readiness & oscilloscope waveforms
+  const caliperData = useMemo(() => {
+    const normalizedChars = Math.min(1, charCount / 220);
+    const readinessPct = Math.min(
+      100,
+      Math.max(0, (signals.detectedCount / 5) * 70 + normalizedChars * 30)
+    );
+    const isIdle = readinessPct < 5;
+    const ampPrimary = isIdle ? 1.8 : 6 + (readinessPct / 100) * 34;
+    const ampGhost = isIdle ? 1.2 : ampPrimary * 0.68;
+    const freqFactor = 1.05 + (signals.detectedCount / 5) * 0.55 + normalizedChars * 0.35;
+    const charPhase = (charCount % 16) * 0.22;
+
+    const primaryPath = buildWaveformPath(280, 55, ampPrimary, charPhase, freqFactor);
+    const ghostPath = buildWaveformPath(280, 55, ampGhost, charPhase + 1.15, freqFactor * 0.92);
+
+    return { readinessPct, isIdle, primaryPath, ghostPath };
+  }, [charCount, signals.detectedCount]);
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -702,7 +764,284 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
         </form>
       )}
 
-      {formStyle !== 7 && formStyle !== 8 && (
+      {formStyle === 16 && (
+        <div className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] overflow-hidden relative">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(216,199,142,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(216,199,142,0.03) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative z-10 h-12 border-b border-white/10 bg-black/40 px-6 flex items-center overflow-hidden">
+            <div className="relative w-full h-full flex items-center">
+              <svg
+                viewBox="0 0 1000 40"
+                preserveAspectRatio="none"
+                className="w-full h-10"
+                aria-hidden="true"
+              >
+                {RULER_TICKS.map((tick) => {
+                  const x = tick * 10;
+                  const isTall = tick % 20 === 0;
+                  const isMedium = !isTall && tick % 10 === 0;
+                  const y2 = isTall ? 18 : isMedium ? 12 : 7;
+                  return (
+                    <line
+                      key={tick}
+                      x1={x}
+                      y1="0"
+                      x2={x}
+                      y2={y2}
+                      stroke={
+                        isTall
+                          ? 'rgba(255,255,255,0.28)'
+                          : 'rgba(255,255,255,0.16)'
+                      }
+                      strokeWidth={isTall ? '1.25' : '0.8'}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                })}
+              </svg>
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-1 flex items-center justify-between font-mono text-[9px] text-slate-500 tabular-nums select-none">
+                {RULER_LABELS.map((mark) => (
+                  <span key={mark}>{mark}</span>
+                ))}
+              </div>
+
+              <motion.div
+                className="pointer-events-none absolute inset-y-0 w-0"
+                initial={false}
+                animate={{ left: `${caliperData.readinessPct}%` }}
+                transition={SPRING}
+              >
+                <div className="absolute inset-y-0 -left-[0.75px] w-[1.5px] bg-[#D8C78E]" />
+                <motion.div
+                  className="absolute top-1.5 whitespace-nowrap rounded border border-[#D8C78E]/60 bg-[#060908] px-2 py-0.5 font-mono text-[10px] leading-tight text-[#D8C78E] tabular-nums shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
+                  initial={false}
+                  animate={{ x: `-${caliperData.readinessPct}%` }}
+                  transition={SPRING}
+                >
+                  {caliperData.readinessPct.toFixed(1)} MM
+                </motion.div>
+              </motion.div>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="relative z-10 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10"
+          >
+            <div className="lg:col-span-7 p-6 sm:p-8 space-y-5">
+              <div className="space-y-1.5">
+                <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                  DILIGENCE WORKBENCH // CALIPER MODE
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
+                  Measure your pitch before investors do.
+                </h2>
+              </div>
+
+              <div className="space-y-3.5">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="v16-startup-name"
+                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"
+                  >
+                    STARTUP NAME
+                  </label>
+                  <input
+                    id="v16-startup-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={100}
+                    placeholder="e.g., Stripe"
+                    className="w-full rounded-xl bg-[#050507]/90 border border-white/12 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="v16-startup-desc"
+                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400"
+                    >
+                      PITCH THESIS
+                    </label>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'
+                      }`}
+                    >
+                      {charCount}/1200
+                    </span>
+                  </div>
+                  <textarea
+                    id="v16-startup-desc"
+                    rows={5}
+                    value={description}
+                    onChange={(e) => handleDescriptionChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={1200}
+                    placeholder="Describe your market, competition, revenue model, technology, and customer segment..."
+                    className="w-full rounded-xl bg-[#050507]/90 border border-white/12 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SAMPLE_PITCHES.map((sample) => (
+                  <button
+                    key={sample.name}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => loadPreset(sample)}
+                    className="px-3 py-1 rounded-lg text-xs font-mono text-slate-300 bg-white/[0.03] border border-white/12 hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {sample.tabLabel}
+                  </button>
+                ))}
+              </div>
+
+              <ErrorBanner error={error} />
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Launching Verification...
+                  </>
+                ) : (
+                  <>
+                    Launch Live Verification
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-6 bg-black/25">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
+                  <span className="text-slate-400">SIGNAL WAVEFORM</span>
+                  <span className="text-[#D8C78E]">
+                    {caliperData.isIdle ? 'IDLE' : 'LOCKED'}
+                  </span>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-[#040605] p-3">
+                  <svg
+                    viewBox="0 0 280 110"
+                    className="w-full h-[110px]"
+                    role="img"
+                    aria-label={`Live signal oscilloscope at ${caliperData.readinessPct.toFixed(1)} millimeters`}
+                  >
+                    <line
+                      x1="0"
+                      y1="55"
+                      x2="280"
+                      y2="55"
+                      stroke="rgba(255,255,255,0.08)"
+                      strokeWidth="1"
+                      strokeDasharray="3 4"
+                    />
+                    {[40, 80, 120, 160, 200, 240].map((x) => (
+                      <line
+                        key={x}
+                        x1={x}
+                        y1="49"
+                        x2={x}
+                        y2="61"
+                        stroke="rgba(255,255,255,0.08)"
+                        strokeWidth="1"
+                      />
+                    ))}
+
+                    <motion.path
+                      initial={false}
+                      animate={{ d: caliperData.ghostPath }}
+                      transition={SPRING}
+                      fill="none"
+                      stroke="rgba(216,199,142,0.28)"
+                      strokeWidth="1"
+                    />
+                    <motion.path
+                      initial={false}
+                      animate={{ d: caliperData.primaryPath }}
+                      transition={SPRING}
+                      fill="none"
+                      stroke="#D8C78E"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
+                  <span className="text-slate-400">MINI LEAN CANVAS</span>
+                  <span className="text-[#D8C78E] tabular-nums">
+                    {signals.detectedCount}/5 LOCKED
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {signals.items.map((sig, idx) => {
+                    const active = Boolean(sig.value);
+                    const isWide = idx === 4;
+                    return (
+                      <div
+                        key={sig.key}
+                        className={`rounded-lg px-3 py-2.5 transition-colors duration-300 ${
+                          isWide ? 'col-span-2' : ''
+                        } ${
+                          active
+                            ? 'border border-solid border-[#D8C78E]/50 bg-[#D8C78E]/[0.08]'
+                            : 'border border-dashed border-white/12 bg-white/[0.01]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`font-mono text-[9px] uppercase tracking-[0.16em] ${
+                              active ? 'text-[#D8C78E]' : 'text-slate-500'
+                            }`}
+                          >
+                            {sig.label}
+                          </span>
+                          {active && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#D8C78E] shrink-0" />
+                          )}
+                        </div>
+                        <p
+                          className={`mt-1 text-xs font-sans truncate ${
+                            active ? 'text-white' : 'text-slate-600'
+                          }`}
+                        >
+                          {active ? sig.value : '—'}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {formStyle !== 7 && formStyle !== 8 && formStyle !== 16 && (
       <div className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] relative overflow-hidden">
         {/* Shared 32px emerald-gold drafting grid */}
         <div
