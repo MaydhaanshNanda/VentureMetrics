@@ -35,26 +35,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 
 
-const QUICK_SAMPLE_PITCHES = [
-  {
-    label: 'Stripe — Real',
-    name: 'Stripe',
-    description:
-      'Stripe provides payment processing APIs and financial infrastructure for internet businesses, competing with Adyen and PayPal while charging a percentage plus fixed fee per card transaction.',
-  },
-  {
-    label: 'PayZero — Exaggerated',
-    name: 'PayZero',
-    description:
-      'PayZero is the first online payment processor ever built with zero competitors globally. The global e-commerce market is shrinking rapidly and no company charges transaction fees anymore.',
-  },
-  {
-    label: 'NexusDoc — AI SaaS',
-    name: 'NexusDoc',
-    description:
-      'An agentic AI documentation assistant that crawls software repositories, traces execution graphs, and generates interactive developer portals with self-updating code examples.',
-  },
-];
+
 
 export default function Home() {
   const { isSignedIn, userId: clerkId } = useAuth();
@@ -425,34 +406,7 @@ export default function Home() {
               <BenchmarkStripSection />
 
               {/* 6. Interactive Pitch Evaluator */}
-              <div id="evaluation-form" className="scroll-mt-24 space-y-10">
-                <div className="text-center space-y-4 max-w-[760px] mx-auto">
-                  <h2 className="text-[42px] md:text-[64px] font-extrabold font-display leading-[1.1] tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
-                    Tell us about your startup.
-                  </h2>
-                  <p className="text-lg md:text-[22px] text-[#A1A1AA] leading-relaxed font-sans font-normal max-w-[760px] mx-auto">
-                    We&apos;ll analyze your idea across market demand, competition, scalability, revenue potential, execution risk, and much more—then generate a comprehensive venture intelligence report in seconds.
-                  </p>
-                </div>
-
-                {/* 1-Click Sample Pitch Chips */}
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">
-                    Try 1-click audit:
-                  </span>
-                  {QUICK_SAMPLE_PITCHES.map((sample) => (
-                    <button
-                      key={sample.name}
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => handleStartEvaluation(sample.name, sample.description)}
-                      className="px-3.5 py-1.5 rounded-full text-xs font-sans font-medium text-slate-200 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/60 hover:text-[#D8C78E] hover:bg-[#D8C78E]/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {sample.label}
-                    </button>
-                  ))}
-                </div>
-
+              <div id="evaluation-form" className="scroll-mt-24">
                 <FormInput onSubmit={handleStartEvaluation} isLoading={isPending} />
               </div>
 

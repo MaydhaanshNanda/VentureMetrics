@@ -1,173 +1,188 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { Sparkles, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import GlassCard from './GlassCard';
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check, Loader2 } from 'lucide-react';
 
 interface FormInputProps {
   onSubmit: (name: string, description: string) => void;
   isLoading: boolean;
 }
 
-const SAMPLE_CHIPS = [
+type FormStyle = 1 | 2 | 3 | 4 | 5;
+
+interface SamplePitch {
+  name: string;
+  shortLabel: string;
+  tabLabel: string;
+  tag: string;
+  tagTone: 'emerald' | 'amber' | 'slate';
+  description: string;
+}
+
+const SAMPLE_PITCHES: SamplePitch[] = [
   {
-    label: '🚀 AI SaaS',
+    name: 'Stripe',
+    shortLabel: 'Stripe · Real',
+    tabLabel: 'Stripe',
+    tag: 'Real',
+    tagTone: 'emerald',
+    description:
+      'Stripe provides payment processing APIs and financial infrastructure for internet businesses, competing with Adyen and PayPal while charging a percentage plus fixed fee per card transaction.',
+  },
+  {
+    name: 'PayZero',
+    shortLabel: 'PayZero · Hype',
+    tabLabel: 'PayZero',
+    tag: 'Hype',
+    tagTone: 'amber',
+    description:
+      'PayZero is the first online payment processor ever built with zero competitors globally. The global e-commerce market is shrinking rapidly and no company charges transaction fees anymore.',
+  },
+  {
     name: 'NexusDoc',
-    desc: 'An agentic AI documentation assistant that crawls software repositories, traces execution graphs, and generates interactive developer portals with self-updating code examples.'
+    shortLabel: 'NexusDoc · AI SaaS',
+    tabLabel: 'NexusDoc',
+    tag: 'SaaS',
+    tagTone: 'slate',
+    description:
+      'An agentic AI documentation assistant that crawls software repositories, traces execution graphs, and generates interactive developer portals with self-updating code examples.',
   },
-  {
-    label: '🩺 Healthcare',
-    name: 'SomaHealth',
-    desc: 'A remote patient monitoring system using continuous wearable sensor streams and ML to alert cardiology teams of early physiological degradation before critical incidents occur.'
-  },
-  {
-    label: '💳 FinTech',
-    name: 'SplitPay',
-    desc: 'An API-first merchant payment infrastructure enabling split transactions, instant currency hedging, and dynamic fraud prevention for global marketplace platforms.'
-  },
-  {
-    label: '🎓 Education',
-    name: 'EduAI',
-    desc: 'An adaptive learning platform that generates personalized math and science curricula for high school students based on daily quizzes.'
-  },
-  {
-    label: '🛒 Marketplace',
-    name: 'FarmToTable',
-    desc: 'A direct-to-consumer digital marketplace connecting regional organic farmers with local restaurants for subscription-based produce sourcing.'
-  },
-  {
-    label: '🌍 Climate',
-    name: 'GreenTrace',
-    desc: 'A supply chain carbon tracking dashboard that pulls real-time customs records, logistics telematics, and energy bills to calculate Scope 1, 2, and 3 emissions automatically.'
-  },
-  {
-    label: '📦 Logistics',
-    name: 'FleetFlow',
-    desc: 'An AI-powered route optimization tool for local delivery fleets that reduces fuel consumption by adjusting schedules dynamically in real-time.'
-  },
-  {
-    label: '🤖 Automation',
-    name: 'AutoFlow',
-    desc: 'A no-code robotic process automation software for back-office teams to automate email data extraction and database entry.'
-  }
 ];
 
-const EXAMPLE_CARDS = [
-  {
-    title: "An AI assistant helping doctors automate clinical documentation.",
-    shortDesc: "Captures patient discussions and populates EHR forms.",
-    name: "AegisScribe",
-    text: "An AI assistant helping doctors automate clinical documentation. Uses secure ambient audio recording during consultations to capture key symptoms, treatments, and follow-ups, automatically drafting standardized medical SOAP notes for EHR entry in seconds."
-  },
-  {
-    title: "A marketplace connecting local farmers directly with restaurants.",
-    shortDesc: "Optimizes regional logistics to offer fresh organic produce.",
-    name: "GreenRoute",
-    text: "A direct digital marketplace connecting local organic farmers directly with restaurant kitchens. Automates logistics scheduling, enables dynamic menu alignment based on seasonal yields, and cuts out wholesale markups."
-  },
-  {
-    title: "A fintech platform that helps freelancers manage taxes.",
-    shortDesc: "Automates expense tracking and estimates quarterly write-offs.",
-    name: "TaxTriage",
-    text: "A fintech platform that helps freelance creators and independent contractors manage taxes. Features automatic expense categorization via credit card feeds, real-time quarterly tax calculation, and automated savings triggers."
-  }
+const FORM_VARIANTS: { id: FormStyle; name: string }[] = [
+  { id: 1, name: 'Command Console' },
+  { id: 2, name: 'Split Brief' },
+  { id: 3, name: 'VC Terminal' },
+  { id: 4, name: 'Spotlight Card' },
+  { id: 5, name: 'Bento Studio' },
 ];
+
+const TAG_BADGE_CLASSES: Record<SamplePitch['tagTone'], string> = {
+  emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  amber: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+  slate: 'bg-white/[0.06] text-slate-300 border-white/10',
+};
+
+function detectSignals(name: string, description: string) {
+  const text = `${name} ${description}`.toLowerCase();
+  const hasMeaningfulInput = description.trim().length >= 12;
+
+  let market = '';
+  if (/(health|doctor|clinic|medical|patient|hospital)/.test(text)) {
+    market = 'Digital Health';
+  } else if (/(finance|tax|pay|bank|wallet|credit|lend|stripe)/.test(text)) {
+    market = 'FinTech';
+  } else if (/(ai|agent|llm|gpt|intelligence|learning|ml)/.test(text)) {
+    market = 'Artificial Intelligence';
+  } else if (/(carbon|emissions|climate|energy|green|sustainable)/.test(text)) {
+    market = 'ClimateTech';
+  } else if (/(e-commerce|marketplace|commerce|retail|shop|b2b)/.test(text)) {
+    market = 'Digital Commerce';
+  } else if (hasMeaningfulInput) {
+    market = 'Technology';
+  }
+
+  let competition = '';
+  if (/(compet|adyen|paypal|rival|incumbent|alternative|monopoly|zero competitors)/.test(text)) {
+    competition = 'Competitive Landscape';
+  } else if (/(portal|repository|repositories|software|saas|platform)/.test(text)) {
+    competition = 'Developer Tooling';
+  } else if (hasMeaningfulInput) {
+    competition = 'Market Positioning';
+  }
+
+  let revenue = '';
+  if (/(subscription|saas|monthly|annual|billed|tiered)/.test(text)) {
+    revenue = 'SaaS Subscription';
+  } else if (/(transaction|fee|split|charge|percentage|card)/.test(text)) {
+    revenue = 'Transaction Fee';
+  } else if (/(marketplace|commission|take-rate)/.test(text)) {
+    revenue = 'Marketplace Take-Rate';
+  } else if (/(api|usage|token|developer)/.test(text)) {
+    revenue = 'Usage-Based API';
+  } else if (description.trim().length >= 25) {
+    revenue = 'B2B Licensing';
+  }
+
+  let tech = '';
+  if (/(api|sdk|infrastructure|processor|cloud|execution|graph|crawl)/.test(text)) {
+    tech = 'API / Core Infra';
+  } else if (/(agentic|ai|llm|ml|model|automation)/.test(text)) {
+    tech = 'Applied AI';
+  } else if (/(platform|software|portal|web|app)/.test(text)) {
+    tech = 'Web Platform';
+  }
+
+  let segment = '';
+  if (/(internet businesses|merchant|enterprise|b2b|corporate|team)/.test(text)) {
+    segment = 'B2B / Enterprises';
+  } else if (/(developer|engineer|repository|code|dev)/.test(text)) {
+    segment = 'Software Developers';
+  } else if (/(doctor|patient|hospital|clinic)/.test(text)) {
+    segment = 'Healthcare Teams';
+  } else if (/(global|consumer|e-commerce|online)/.test(text)) {
+    segment = 'Global Online Market';
+  } else if (description.trim().length >= 20) {
+    segment = 'SME & Startup Teams';
+  }
+
+  const items = [
+    { key: 'market', label: 'Market', terminalLabel: 'MARKET', bentoLabel: 'Market', value: market },
+    { key: 'competition', label: 'Competition', terminalLabel: 'COMPETITION', bentoLabel: 'Industry', value: competition },
+    { key: 'revenue', label: 'Revenue', terminalLabel: 'REVENUE', bentoLabel: 'Revenue', value: revenue },
+    { key: 'tech', label: 'Tech', terminalLabel: 'TECH', bentoLabel: 'Tech', value: tech },
+    { key: 'segment', label: 'Segment', terminalLabel: 'SEGMENT', bentoLabel: 'Segment', value: segment },
+  ] as const;
+
+  const detectedCount = items.filter((item) => Boolean(item.value)).length;
+  return { items, detectedCount };
+}
+
+function ErrorBanner({ error }: { error: string }) {
+  if (!error) return null;
+  return (
+    <div
+      role="alert"
+      className="px-4 py-3 rounded-xl border border-rose-500/25 bg-rose-500/10 text-xs text-rose-200 font-sans"
+    >
+      {error}
+    </div>
+  );
+}
 
 export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
+  const [formStyle, setFormStyle] = useState<FormStyle>(1);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
+  const [activeTab, setActiveTab] = useState<string>('custom');
 
-  const [nameFocused, setNameFocused] = useState(false);
-  const [descFocused, setDescFocused] = useState(false);
-  const [hoveredExampleIdx, setHoveredExampleIdx] = useState<number | null>(null);
+  const signals = useMemo(() => detectSignals(name, description), [name, description]);
+  const charCount = description.length;
+  const meetsMinChars = description.trim().length >= 20;
 
-  // Real-time analysis metrics derived from inputs via useMemo (no cascading renders)
-  const analysis = useMemo(() => {
-    const text = (name + ' ' + description).toLowerCase();
+  const handleNameChange = (value: string) => {
+    setName(value);
+    setActiveTab('custom');
+    if (error) setError('');
+  };
 
-    let market = '';
-    if (text.includes('health') || text.includes('doctor') || text.includes('clinic') || text.includes('medical') || text.includes('patient') || text.includes('hospital')) {
-      market = 'MedTech / Digital Health';
-    } else if (text.includes('finance') || text.includes('tax') || text.includes('pay') || text.includes('bank') || text.includes('wallet') || text.includes('credit') || text.includes('lend')) {
-      market = 'Financial Technology';
-    } else if (text.includes('ai') || text.includes('agent') || text.includes('llm') || text.includes('gpt') || text.includes('intelligence') || text.includes('learning')) {
-      market = 'Artificial Intelligence';
-    } else if (text.includes('carbon') || text.includes('emissions') || text.includes('climate') || text.includes('energy') || text.includes('green') || text.includes('sustainable')) {
-      market = 'ClimateTech / ESG';
-    } else if (text.includes('learn') || text.includes('student') || text.includes('school') || text.includes('class') || text.includes('academy') || text.includes('tutor')) {
-      market = 'EdTech / Education';
-    } else if (text.includes('farmer') || text.includes('restaurant') || text.includes('marketplace') || text.includes('shop') || text.includes('e-commerce') || text.includes('b2b')) {
-      market = 'B2B Commerce';
-    } else if (text.includes('delivery') || text.includes('route') || text.includes('logistics') || text.includes('fleet') || text.includes('ship') || text.includes('supply')) {
-      market = 'Logistics & Supply';
-    } else if (text.includes('automate') || text.includes('workflow') || text.includes('no-code') || text.includes('rpa') || text.includes('integration')) {
-      market = 'Enterprise Automation';
+  const handleDescriptionChange = (value: string) => {
+    setDescription(value);
+    setActiveTab('custom');
+    if (error) setError('');
+  };
+
+  const loadPreset = (sample: SamplePitch, runImmediately = false) => {
+    if (isLoading) return;
+    setName(sample.name);
+    setDescription(sample.description);
+    setActiveTab(sample.name);
+    setError('');
+    if (runImmediately) {
+      onSubmit(sample.name, sample.description);
     }
-
-    let industry = '';
-    if (market) {
-      industry = market.split(' / ')[0].split(' ')[0] + ' Solutions';
-    } else if (name.trim().length > 2 || description.trim().length > 5) {
-      industry = 'Digital Technology Services';
-    }
-
-    let revenueModel = '';
-    if (text.includes('subscription') || text.includes('saas') || text.includes('monthly') || text.includes('annual') || text.includes('billed')) {
-      revenueModel = 'SaaS Subscription';
-    } else if (text.includes('transaction') || text.includes('fee') || text.includes('split') || text.includes('charge') || text.includes('stripe')) {
-      revenueModel = 'Transaction-Based Fee';
-    } else if (text.includes('marketplace') || text.includes('commission') || text.includes('take-rate')) {
-      revenueModel = 'Marketplace Cut';
-    } else if (text.includes('api') || text.includes('developer') || text.includes('token') || text.includes('usage')) {
-      revenueModel = 'Usage-Based API Pricing';
-    } else if (text.includes('freemium') || text.includes('ad-') || text.includes('sponsors')) {
-      revenueModel = 'Freemium / Advertising';
-    } else if (description.trim().length > 15) {
-      revenueModel = 'B2B Software Licensing';
-    }
-
-    let businessType = '';
-    if (text.includes('api') || text.includes('sdk') || text.includes('infrastructure')) {
-      businessType = 'Developer Tool / API';
-    } else if (text.includes('marketplace') || text.includes('network') || text.includes('peer')) {
-      businessType = 'Double-Sided Marketplace';
-    } else if (text.includes('platform') || text.includes('software') || text.includes('portal')) {
-      businessType = 'SaaS Application';
-    } else if (text.includes('hardware') || text.includes('device') || text.includes('iot') || text.includes('sensor')) {
-      businessType = 'IoT & Hardware Platform';
-    } else if (text.includes('extension') || text.includes('plugin') || text.includes('widget')) {
-      businessType = 'Browser Integration';
-    } else if (description.trim().length > 10) {
-      businessType = 'B2B Web Platform';
-    }
-
-    let audience = '';
-    if (text.includes('doctor') || text.includes('patient') || text.includes('hospital') || text.includes('clinic')) {
-      audience = 'Healthcare & Medical Staff';
-    } else if (text.includes('freelancer') || text.includes('contractor') || text.includes('creator') || text.includes('independent')) {
-      audience = 'Self-Employed Professionals';
-    } else if (text.includes('farmer') || text.includes('restaurant') || text.includes('kitchen')) {
-      audience = 'Culinary & Farm Operations';
-    } else if (text.includes('student') || text.includes('teacher') || text.includes('school') || text.includes('kid')) {
-      audience = 'Students & Educational Institutions';
-    } else if (text.includes('developer') || text.includes('engineer') || text.includes('data scientist')) {
-      audience = 'Software Engineers / Devs';
-    } else if (text.includes('enterprise') || text.includes('firm') || text.includes('corporation')) {
-      audience = 'Corporate & Mid-Market Teams';
-    } else if (description.trim().length > 15) {
-      audience = 'SMEs & Startup Teams';
-    }
-
-    return {
-      market,
-      industry,
-      revenueModel,
-      businessType,
-      audience
-    };
-  }, [name, description]);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -178,7 +193,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
       return;
     }
 
-    if (!description.trim() || description.trim().length < 20) {
+    if (!meetsMinChars) {
       setError('Please provide a startup description of at least 20 characters.');
       return;
     }
@@ -186,378 +201,655 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
     onSubmit(name, description);
   };
 
-  const handleApplyChip = (chip: { name: string; desc: string }) => {
-    setName(chip.name);
-    setDescription(chip.desc);
-    setError('');
-  };
+  const activeVariantName = FORM_VARIANTS.find((v) => v.id === formStyle)?.name ?? 'Command Console';
 
   return (
-    <div className="w-full max-w-5xl mx-auto z-20 relative">
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 80, damping: 15 }}
-        className="w-full p-[1px] rounded-[28px] bg-gradient-to-b from-[#5aa9ff]/25 via-white/5 to-[#5aa9ff]/25 shadow-[0_24px_50px_rgba(0,0,0,0.85),_0_0_80px_rgba(90,169,255,0.08)] backdrop-blur-[28px] overflow-hidden"
-      >
-        <GlassCard 
-          className="bg-gradient-to-b from-[#10151F]/95 to-[#0b0e15]/98 p-6 md:p-10 rounded-[27px] !border-none !shadow-none no-scale"
-          maxTilt={1.5}
-        >
-          
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-            {/* Left: Input command panel */}
-            <div className="lg:col-span-8 space-y-8">
-              
-              {/* Field 1: Startup Name */}
-              <div className="space-y-2">
-                <label className="block text-[10px] font-bold tracking-widest text-[#a1a1aa] uppercase font-display">
-                  Startup Identity
+    <div className="w-full relative">
+      {/* Variant 1: Command Console (Linear / Perplexity Style) */}
+      {formStyle === 1 && (
+        <div className="space-y-8">
+          <div className="max-w-2xl mx-auto text-center space-y-3">
+            <h2 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-white">
+              Validate your venture.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-400 font-sans">
+              Enter your pitch to verify claims against live web evidence and deterministic VC scoring.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-4">
+            <div className="rounded-3xl bg-[#0B0B0F] border border-white/12 focus-within:border-[#D8C78E]/50 shadow-[0_24px_80px_rgba(0,0,0,0.7)] overflow-hidden transition-colors">
+              <div className="px-6 py-4 border-b border-white/8 flex items-center gap-3">
+                <label htmlFor="v1-startup-name" className="text-[11px] font-mono uppercase tracking-wider text-slate-500 shrink-0">
+                  Venture
                 </label>
-                <div 
-                  className={`relative rounded-2xl bg-black/45 border transition-all duration-500 flex items-center px-4 py-3.5 ${
-                    nameFocused 
-                      ? 'border-[#5aa9ff]/50 shadow-[0_0_20px_rgba(90,169,255,0.15),_inset_0_1px_2px_rgba(255,255,255,0.05)]' 
-                      : 'border-white/5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.02)] hover:border-white/10'
-                  }`}
-                >
-                  <div className="flex-1 relative">
-                    <label 
-                      className={`absolute left-0 transition-all duration-300 pointer-events-none text-slate-500 font-sans ${
-                        nameFocused || name 
-                          ? 'top-[-8px] text-[10px] text-[#5aa9ff] font-semibold uppercase tracking-wider' 
-                          : 'top-1 text-sm'
-                      }`}
-                    >
-                      What should we call your startup?
-                    </label>
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      onFocus={() => setNameFocused(true)}
-                      onBlur={() => setNameFocused(false)}
-                      disabled={isLoading}
-                      maxLength={100}
-                      className={`w-full bg-transparent border-0 p-0 text-white placeholder-transparent focus:ring-0 focus:outline-none text-sm transition-all duration-300 ${
-                        nameFocused || name ? 'pt-4 pb-0' : 'py-1'
-                      }`}
-                    />
-                  </div>
-                </div>
+                <input
+                  id="v1-startup-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={100}
+                  placeholder="Startup name (e.g., Stripe, NexusDoc)"
+                  className="w-full bg-transparent text-lg font-medium text-white placeholder-slate-600 focus:outline-none font-display"
+                />
               </div>
 
-              {/* Field 2: Description Field */}
-              <div className="space-y-2">
-                <label className="block text-[10px] font-bold tracking-widest text-[#a1a1aa] uppercase font-display">
-                  Core Venture Concept
-                </label>
-                <div 
-                  className={`relative rounded-2xl bg-black/45 border transition-all duration-500 px-4 py-3.5 ${
-                    descFocused 
-                      ? 'border-[#5aa9ff]/50 shadow-[0_0_20px_rgba(90,169,255,0.15),_inset_0_1px_2px_rgba(255,255,255,0.05)]' 
-                      : 'border-white/5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.02)] hover:border-white/10'
-                  }`}
-                >
-                  <div className="relative">
-                    <label 
-                      className={`absolute left-0 transition-all duration-300 pointer-events-none text-slate-500 font-sans ${
-                        descFocused || description 
-                          ? 'top-[-8px] text-[10px] text-[#5aa9ff] font-semibold uppercase tracking-wider' 
-                          : 'top-1 text-sm'
-                      }`}
-                    >
-                      Describe your startup idea
-                    </label>
-                    
-                    <textarea
-                      rows={6}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      onFocus={() => setDescFocused(true)}
-                      onBlur={() => setDescFocused(false)}
-                      disabled={isLoading}
-                      maxLength={1200}
-                      placeholder={
-                        descFocused 
-                          ? "Explain the problem you're solving, who it's for, and how your business works.\n\nThe more detail you provide, the more accurate your analysis will be." 
-                          : ""
-                      }
-                      className={`w-full bg-transparent border-0 p-0 text-white placeholder-slate-500 focus:ring-0 focus:outline-none text-sm leading-relaxed transition-all duration-300 resize-none ${
-                        descFocused || description ? 'pt-4 pb-0' : 'py-1'
-                      }`}
-                    />
-                    
-                    {/* Blinking ChatGPT-style custom caret when active and input is empty */}
-                    {descFocused && !description && (
-                      <span className="absolute left-[1px] bottom-1 w-[8px] h-[15px] bg-[#5aa9ff] animate-pulse pointer-events-none opacity-80" />
-                    )}
-                  </div>
-                  
-                  <div className="flex justify-between items-center mt-2.5 text-[10px] text-slate-500 select-none">
-                    <span>Min. 20 characters required.</span>
-                    <span className={description.trim().length >= 20 ? 'text-[#5aa9ff]' : 'text-amber-500/80'}>
-                      {description.length} / 1200 characters
+              <textarea
+                id="v1-startup-desc"
+                value={description}
+                onChange={(e) => handleDescriptionChange(e.target.value)}
+                disabled={isLoading}
+                maxLength={1200}
+                placeholder="Describe the problem, target customer, business model, and competitive edge..."
+                className="w-full min-h-[160px] px-6 py-5 bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-600 leading-relaxed focus:outline-none resize-none font-sans"
+              />
+
+              <div className="px-5 py-3.5 bg-white/[0.02] border-t border-white/8 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-1.5" title={`${signals.detectedCount}/5 signals detected`}>
+                    {signals.items.map((sig) => (
+                      <span
+                        key={sig.key}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
+                        }`}
+                        title={`${sig.label}${sig.value ? `: ${sig.value}` : ''}`}
+                      />
+                    ))}
+                    <span className="ml-1.5 text-[11px] font-mono text-slate-500">
+                      {signals.detectedCount}/5 signals
                     </span>
                   </div>
+                  <span className={`text-[11px] font-mono ${meetsMinChars ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {charCount}/1200
+                  </span>
                 </div>
-              </div>
 
-              {/* Error Box */}
-              {error && (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="p-3.5 text-xs text-rose-300 bg-rose-500/5 border border-rose-500/10 rounded-xl font-sans"
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {error}
-                </motion.div>
-              )}
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Running Audit...
+                    </>
+                  ) : (
+                    <>
+                      Run Diligence Audit
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
 
-              {/* Section 3: Smart Prompt Chips */}
-              <div className="space-y-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#a1a1aa] font-display">
-                  Industry Blueprints
+            <ErrorBanner error={error} />
+
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">
+                Try:
+              </span>
+              {SAMPLE_PITCHES.map((sample) => (
+                <button
+                  key={sample.name}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => loadPreset(sample)}
+                  className="px-3 py-1 rounded-full text-xs font-sans text-slate-300 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {sample.shortLabel}
+                </button>
+              ))}
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Variant 2: Editorial Split-Screen Brief (Awwwards Style) */}
+      {formStyle === 2 && (
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
+                VENTURE BRIEF
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-white leading-[1.08]">
+                Submit your <span className="text-[#D8C78E]">startup pitch.</span>
+              </h2>
+              <p className="text-sm sm:text-base text-slate-400 font-sans leading-relaxed">
+                Every submission runs through our three-stage verification pipeline to separate verifiable traction from unsupported claims.
+              </p>
+            </div>
+
+            <div className="border-t border-white/10 divide-y divide-white/10">
+              <div className="py-3 flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-sans">
+                <span className="font-mono text-[#D8C78E] text-xs">01</span>
+                <span>Atomic Claim Extraction</span>
+              </div>
+              <div className="py-3 flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-sans">
+                <span className="font-mono text-[#D8C78E] text-xs">02</span>
+                <span>Live Tavily Web Sources</span>
+              </div>
+              <div className="py-3 flex items-center gap-3 text-xs sm:text-sm text-slate-300 font-sans">
+                <span className="font-mono text-[#D8C78E] text-xs">03</span>
+                <span>Deterministic Rubric Score</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              {SAMPLE_PITCHES.map((sample) => (
+                <button
+                  key={sample.name}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => loadPreset(sample)}
+                  className="inline-flex items-center gap-1 text-xs font-mono text-slate-300 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Load {sample.tabLabel}
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="lg:col-span-7 rounded-2xl bg-[#0A0A0D] border border-white/10 p-6 sm:p-8 space-y-6"
+          >
+            <div className="space-y-2">
+              <label htmlFor="v2-startup-name" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                Startup Name
+              </label>
+              <input
+                id="v2-startup-name"
+                type="text"
+                value={name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                disabled={isLoading}
+                maxLength={100}
+                placeholder="e.g., Stripe"
+                className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-2.5 text-base text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label htmlFor="v2-startup-desc" className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  Pitch Memorandum
+                </label>
+                <span className="text-[11px] font-mono text-slate-500">{charCount} / 1200</span>
+              </div>
+              <textarea
+                id="v2-startup-desc"
+                rows={5}
+                value={description}
+                onChange={(e) => handleDescriptionChange(e.target.value)}
+                disabled={isLoading}
+                maxLength={1200}
+                placeholder="Outline the product, market demand, revenue mechanics, and competitors (min 20 characters)..."
+                className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {signals.items.map((sig) => (
+                <span
+                  key={sig.key}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors ${
+                    sig.value
+                      ? 'border-[#D8C78E]/50 bg-[#D8C78E]/10 text-[#D8C78E]'
+                      : 'border-white/10 bg-white/[0.02] text-slate-500'
+                  }`}
+                >
+                  {sig.label}
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {SAMPLE_CHIPS.map((chip) => (
-                    <motion.button
-                      key={chip.label}
+              ))}
+            </div>
+
+            <ErrorBanner error={error} />
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Generating Report...
+                </>
+              ) : (
+                <>
+                  Generate Diligence Report
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Variant 3: VC Diligence Terminal (Institutional Blueprint) */}
+      {formStyle === 3 && (
+        <div className="max-w-4xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block mb-2">
+                INSTITUTIONAL INTAKE
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-white">
+                Venture Diligence Terminal
+              </h2>
+            </div>
+            <p className="text-xs font-mono text-slate-500">MIN 20 CHARS · MAX 1200 CHARS</p>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-xl bg-[#07070A] border border-white/12 overflow-hidden"
+          >
+            <div className="px-5 py-3 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest">
+              <div className="flex items-center gap-2 text-slate-200">
+                <span className="w-2 h-2 rounded-full bg-[#D8C78E] animate-pulse" />
+                <span>DILIGENCE_INPUT // READY</span>
+              </div>
+              <span className="text-slate-500">GEMINI 2.5 · TAVILY LIVE</span>
+            </div>
+
+            <div className="p-5 sm:p-7 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/8">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                  Preset Payloads:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {SAMPLE_PITCHES.map((sample) => (
+                    <button
+                      key={sample.name}
                       type="button"
-                      onClick={() => handleApplyChip(chip)}
                       disabled={isLoading}
-                      whileHover={{ scale: 1.03, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="px-3 py-2.5 rounded-xl bg-[#10151f]/40 border border-white/5 hover:border-[#5aa9ff]/30 text-left text-xs text-slate-300 hover:text-white transition-colors duration-300 cursor-pointer disabled:opacity-50 select-none flex items-center gap-2 hover:bg-gradient-to-tr hover:from-[#10151f] hover:to-[#151c2a] hover:shadow-[0_4px_15px_rgba(90,169,255,0.06)]"
+                      onClick={() => loadPreset(sample)}
+                      className="px-2.5 py-1 rounded border border-white/12 bg-white/[0.02] hover:border-[#D8C78E]/60 hover:text-[#D8C78E] text-[11px] font-mono text-slate-300 transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      <span className="font-sans text-[11px] font-medium truncate">{chip.label}</span>
-                    </motion.button>
+                      [{sample.name.toUpperCase()}]
+                    </button>
                   ))}
                 </div>
               </div>
 
-              {/* Section 4: Example Prompts */}
-              <div className="space-y-3 pt-2">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#a1a1aa] font-display">
-                  Need inspiration?
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {EXAMPLE_CARDS.map((ex, idx) => {
-                    const isHovered = hoveredExampleIdx === idx;
-                    return (
-                      <motion.div
-                        key={idx}
-                        layout
-                        onMouseEnter={() => setHoveredExampleIdx(idx)}
-                        onMouseLeave={() => setHoveredExampleIdx(null)}
-                        onClick={() => {
-                          if (isLoading) return;
-                          setName(ex.name);
-                          setDescription(ex.text);
-                          setError('');
-                        }}
-                        whileHover={{ scale: 1.02, y: -1 }}
-                        className="rounded-xl border border-white/5 bg-[#10151f]/20 p-3.5 cursor-pointer hover:border-[#5aa9ff]/25 transition-all duration-300 text-left relative overflow-hidden flex flex-col justify-between hover:bg-gradient-to-b hover:from-[#10151f]/40 hover:to-transparent"
+              <div className="space-y-2">
+                <label htmlFor="v3-startup-name" className="block font-mono text-[11px] uppercase tracking-widest text-slate-400">
+                  01 // ENTITY_NAME
+                </label>
+                <input
+                  id="v3-startup-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={100}
+                  placeholder="ENTER LEGAL OR WORKING ENTITY NAME"
+                  className="w-full rounded-lg bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm font-mono text-white placeholder-slate-600 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="v3-startup-desc" className="block font-mono text-[11px] uppercase tracking-widest text-slate-400">
+                    02 // PITCH_MEMORANDUM
+                  </label>
+                  <span className="font-mono text-[11px] text-slate-500">{charCount}/1200 CHARS</span>
+                </div>
+                <textarea
+                  id="v3-startup-desc"
+                  rows={5}
+                  value={description}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={1200}
+                  placeholder="PROVIDE ATOMIC CLAIMS COVERING MARKET, COMPETITION, REVENUE MECHANICS, AND ARCHITECTURE..."
+                  className="w-full rounded-lg bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm font-mono text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-slate-500">
+                  <span>SIGNAL_READINESS</span>
+                  <span>{signals.detectedCount} / 5 DETECTED</span>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {signals.items.map((sig) => (
+                    <div key={sig.key} className="space-y-1.5">
+                      <div
+                        className={`h-1.5 rounded-sm transition-colors ${
+                          sig.value ? 'bg-[#D8C78E]' : 'bg-white/10'
+                        }`}
+                      />
+                      <span
+                        className={`block font-mono text-[9px] tracking-wider truncate ${
+                          sig.value ? 'text-[#D8C78E]' : 'text-slate-600'
+                        }`}
                       >
-                        <div className="space-y-1">
-                          <p className="text-[11px] text-white font-medium leading-normal tracking-wide">
-                            &ldquo;{ex.title}&rdquo;
-                          </p>
-                          <AnimatePresence initial={false}>
-                            {isHovered && (
-                              <motion.p
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="text-[10px] text-slate-400 font-sans mt-2 leading-relaxed"
-                              >
-                                {ex.shortDesc}
-                              </motion.p>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                        <div className="text-[9px] text-[#5aa9ff] mt-3 font-semibold uppercase tracking-wider opacity-60 hover:opacity-100 flex items-center gap-0.5 self-start">
-                          Use Template
-                          <ArrowRight className="w-2.5 h-2.5" />
-                        </div>
-                      </motion.div>
+                        {sig.terminalLabel}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <ErrorBanner error={error} />
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    EXECUTING AUDIT...
+                  </>
+                ) : (
+                  <>
+                    EXECUTE AUDIT
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Variant 4: Spotlight Luxury Card (Apple Keynote Style) */}
+      {formStyle === 4 && (
+        <div className="relative py-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[320px] rounded-full bg-[#D8C78E]/[0.06] blur-[120px]"
+          />
+
+          <div className="relative z-10 space-y-8">
+            <div className="max-w-2xl mx-auto text-center space-y-3">
+              <h2 className="text-3xl sm:text-5xl font-display font-bold tracking-tight text-white">
+                Validate your idea with live evidence.
+              </h2>
+              <p className="text-sm sm:text-base text-slate-400 font-sans">
+                Choose a benchmark preset or enter your own startup narrative below.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="max-w-2xl mx-auto rounded-[32px] bg-[#0B0B0F]/90 backdrop-blur-2xl border border-white/12 p-7 md:p-9 shadow-[0_30px_100px_rgba(0,0,0,0.8)] space-y-6"
+            >
+              <div className="p-1 rounded-2xl bg-black/50 border border-white/10 grid grid-cols-4 gap-1">
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => {
+                    setActiveTab('custom');
+                    setName('');
+                    setDescription('');
+                    setError('');
+                  }}
+                  className={`py-2 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    activeTab === 'custom'
+                      ? 'bg-white/10 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Custom Pitch
+                </button>
+                {SAMPLE_PITCHES.map((sample) => (
+                  <button
+                    key={sample.name}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => loadPreset(sample)}
+                    className={`py-2 px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                      activeTab === sample.name
+                        ? 'bg-[#D8C78E] text-[#050507] font-semibold'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {sample.tabLabel}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="v4-startup-name" className="block text-xs font-medium text-slate-300 font-sans">
+                    Startup Name
+                  </label>
+                  <input
+                    id="v4-startup-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={100}
+                    placeholder="What is your company called?"
+                    className="w-full rounded-2xl bg-black/50 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="v4-startup-desc" className="block text-xs font-medium text-slate-300 font-sans">
+                      Venture Description
+                    </label>
+                    <span className="text-[11px] font-mono text-slate-500">
+                      {charCount} / 1200
+                    </span>
+                  </div>
+                  <textarea
+                    id="v4-startup-desc"
+                    rows={5}
+                    value={description}
+                    onChange={(e) => handleDescriptionChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={1200}
+                    placeholder="Describe your product, target market, competitors, and pricing model (min. 20 chars)..."
+                    className="w-full rounded-2xl bg-black/50 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+                  />
+                </div>
+              </div>
+
+              <ErrorBanner error={error} />
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Auditing Startup Claims...
+                  </>
+                ) : (
+                  <>
+                    Audit Startup Claims
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Variant 5: Asymmetric Bento Studio Grid */}
+      {formStyle === 5 && (
+        <form onSubmit={handleSubmit} className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-8 rounded-2xl bg-[#0A0A0E] border border-white/10 p-6 md:p-7 flex flex-col justify-between space-y-6">
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
+                EVALUATE PITCH
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
+                Verify your venture thesis.
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="v5-startup-name" className="block text-xs font-medium text-slate-400 font-sans">
+                  Startup Name
+                </label>
+                <input
+                  id="v5-startup-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={100}
+                  placeholder="e.g., NexusDoc"
+                  className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="v5-startup-desc" className="block text-xs font-medium text-slate-400 font-sans">
+                    Pitch Summary
+                  </label>
+                  <span className={`text-[11px] font-mono ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
+                    {charCount} / 1200
+                  </span>
+                </div>
+                <textarea
+                  id="v5-startup-desc"
+                  rows={5}
+                  value={description}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={1200}
+                  placeholder="Explain what your startup does, who pays for it, and how it differentiates..."
+                  className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+                />
+              </div>
+
+              <ErrorBanner error={error} />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Running Evaluation...
+                </>
+              ) : (
+                <>
+                  Run Venture Audit
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <div className="rounded-2xl bg-[#0A0A0E] border border-white/10 p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                  1-Click Benchmarks
+                </h3>
+                <span className="text-[10px] font-mono text-slate-500">Instant run</span>
+              </div>
+              <div className="space-y-2">
+                {SAMPLE_PITCHES.map((sample) => (
+                  <button
+                    key={sample.name}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => loadPreset(sample, true)}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/8 hover:border-[#D8C78E]/50 text-left transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="text-xs font-medium text-white font-sans">{sample.name}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${TAG_BADGE_CLASSES[sample.tagTone]}`}
+                    >
+                      {sample.tag}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#0A0A0E] border border-white/10 p-5 space-y-4 flex-1 flex flex-col justify-between">
+              <div className="space-y-3">
+                <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                  Live Signal Coverage
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {signals.items.map((sig) => {
+                    const active = Boolean(sig.value);
+                    return (
+                      <span
+                        key={sig.key}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors ${
+                          active
+                            ? 'bg-[#D8C78E]/15 border-[#D8C78E]/50 text-[#D8C78E]'
+                            : 'bg-[#050507] border-white/8 text-slate-500'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        {sig.bentoLabel}
+                      </span>
                     );
                   })}
                 </div>
               </div>
 
-            </div>
-
-            {/* Right: Floating AI Analysis preview */}
-            <div className="lg:col-span-4 flex flex-col justify-between p-6 rounded-2xl bg-[#10151f]/40 border border-white/5 relative overflow-hidden">
-              {/* Sci-fi styling glows */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#5aa9ff]/5 rounded-full blur-2xl pointer-events-none" />
-              
-              <div className="space-y-6">
-                <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#5aa9ff] animate-pulse" />
-                    <span className="text-[10px] font-bold tracking-widest text-[#a1a1aa] uppercase font-display">
-                      Triage Matrix
-                    </span>
-                  </div>
-                  <span className="text-[8px] font-mono text-slate-500">v3.5</span>
+              <div className="space-y-1.5 pt-2">
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-slate-400">{signals.detectedCount}/5 signals detected</span>
+                  <span className="text-[#D8C78E]">{Math.round((signals.detectedCount / 5) * 100)}%</span>
                 </div>
-
-                <div className="space-y-4">
-                  {/* Analysis item 1: Market */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      {analysis.market ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-emerald-500/10 flex-shrink-0" />
-                      ) : (
-                        <Circle className="w-3.5 h-3.5 text-slate-600 flex-shrink-0 animate-pulse" />
-                      )}
-                      <span className={`text-xs font-sans ${analysis.market ? 'text-slate-200' : 'text-slate-500'}`}>
-                        Market Detected
-                      </span>
-                    </div>
-                    {analysis.market && (
-                      <motion.div 
-                        initial={{ opacity: 0, x: -5 }} 
-                        animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
-                      >
-                        {analysis.market}
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {/* Analysis item 2: Industry */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      {analysis.industry ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-emerald-500/10 flex-shrink-0" />
-                      ) : (
-                        <Circle className="w-3.5 h-3.5 text-slate-600 flex-shrink-0" />
-                      )}
-                      <span className={`text-xs font-sans ${analysis.industry ? 'text-slate-200' : 'text-slate-500'}`}>
-                        Industry Mapping
-                      </span>
-                    </div>
-                    {analysis.industry && (
-                      <motion.div 
-                        initial={{ opacity: 0, x: -5 }} 
-                        animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
-                      >
-                        {analysis.industry}
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {/* Analysis item 3: Revenue Model */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      {analysis.revenueModel ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-emerald-500/10 flex-shrink-0" />
-                      ) : (
-                        <Circle className="w-3.5 h-3.5 text-slate-600 flex-shrink-0" />
-                      )}
-                      <span className={`text-xs font-sans ${analysis.revenueModel ? 'text-slate-200' : 'text-slate-500'}`}>
-                        Revenue Blueprint
-                      </span>
-                    </div>
-                    {analysis.revenueModel && (
-                      <motion.div 
-                        initial={{ opacity: 0, x: -5 }} 
-                        animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
-                      >
-                        {analysis.revenueModel}
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {/* Analysis item 4: Business Type */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      {analysis.businessType ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-emerald-500/10 flex-shrink-0" />
-                      ) : (
-                        <Circle className="w-3.5 h-3.5 text-slate-600 flex-shrink-0" />
-                      )}
-                      <span className={`text-xs font-sans ${analysis.businessType ? 'text-slate-200' : 'text-slate-500'}`}>
-                        Architecture Model
-                      </span>
-                    </div>
-                    {analysis.businessType && (
-                      <motion.div 
-                        initial={{ opacity: 0, x: -5 }} 
-                        animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
-                      >
-                        {analysis.businessType}
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {/* Analysis item 5: Target Audience */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      {analysis.audience ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-emerald-500/10 flex-shrink-0" />
-                      ) : (
-                        <Circle className="w-3.5 h-3.5 text-slate-600 flex-shrink-0" />
-                      )}
-                      <span className={`text-xs font-sans ${analysis.audience ? 'text-slate-200' : 'text-slate-500'}`}>
-                        Target Segment
-                      </span>
-                    </div>
-                    {analysis.audience && (
-                      <motion.div 
-                        initial={{ opacity: 0, x: -5 }} 
-                        animate={{ opacity: 1, x: 0 }}
-                        className="pl-5 text-[10px] text-[#5aa9ff] font-mono font-medium"
-                      >
-                        {analysis.audience}
-                      </motion.div>
-                    )}
-                  </div>
+                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-[#D8C78E] transition-all duration-300"
+                    style={{ width: `${(signals.detectedCount / 5) * 100}%` }}
+                  />
                 </div>
               </div>
-
-              {/* Submit Controls */}
-              <div className="pt-8 mt-8 border-t border-white/5 space-y-4">
-                <p className="text-[10px] text-slate-400 font-sans leading-relaxed">
-                  Brief your AI analyst by filling the name and description. Real-time NLP extracts key parameters instantly.
-                </p>
-                
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full relative group overflow-hidden rounded-xl py-4 bg-[#5aa9ff] hover:bg-[#8ab8ff] text-black font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_30px_rgba(90,169,255,0.22)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed select-none"
-                >
-                  {/* Subtle inner sweep shine */}
-                  <div className="absolute inset-0 w-1/2 h-full bg-white/20 transform -skew-x-[25deg] -translate-x-[200%] group-hover:translate-x-[250%] transition-transform duration-1000 ease-out" />
-                  
-                  {isLoading ? (
-                    <>
-                      <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                      Synthesizing Concept...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4.5 h-4.5 text-black" />
-                      Generate Venture Report
-                      <ArrowRight className="w-4 h-4 text-black group-hover:translate-x-1.5 transition-transform duration-300" />
-                    </>
-                  )}
-                </motion.button>
-              </div>
-
             </div>
-          </form>
-        </GlassCard>
-      </motion.div>
+          </div>
+        </form>
+      )}
+
+      {/* Temporary Floating Switcher Pill */}
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full bg-[#09090B]/90 backdrop-blur-2xl border border-white/15 px-3 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.75)] whitespace-nowrap">
+        <span className="text-[11px] font-mono text-slate-400 pr-1">Form:</span>
+        {FORM_VARIANTS.map((variant) => {
+          const active = formStyle === variant.id;
+          return (
+            <button
+              key={variant.id}
+              type="button"
+              onClick={() => setFormStyle(variant.id)}
+              className={`w-6 h-6 rounded-full text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#D8C78E] text-[#050507]'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              {variant.id}
+            </button>
+          );
+        })}
+        <span className="hidden sm:inline-block text-[11px] font-mono text-[#D8C78E] pl-1.5 border-l border-white/10">
+          {formStyle} · {activeVariantName}
+        </span>
+      </div>
     </div>
   );
 }
