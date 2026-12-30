@@ -12,7 +12,7 @@ flowchart LR
   B --> C{"Convex Cache<br/>(unless forceRefresh)"}
   C -- Hit --> D["Return Cached Report<br/>cacheHit: true"]
   C -- Miss --> E["Stage 1: extractClaims<br/>5–8 atomic claims + queries"]
-  E --> F["Stage 2: retrieveEvidence<br/>Google Search Grounding<br/>(+ optional Tavily fallback)"]
+  E --> F["Stage 2: retrieveEvidence<br/>Tavily Live Web Search<br/>(+ Google Search Grounding fallback)"]
   F --> G["Stage 3: verifyClaims<br/>Verdict + exact snippet + URL"]
   G --> H["Deterministic Scoring<br/>src/lib/scoring.ts"]
   H --> I["Telemetry & Save<br/>Convex DB / localStorage"]
@@ -63,7 +63,7 @@ Create a `.env.local` file in the project root:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-TAVILY_API_KEY=optional_tavily_fallback_key
+TAVILY_API_KEY=your_tavily_api_key # primary live search retriever (falls back to Gemini Google Search Grounding)
 
 CONVEX_DEPLOYMENT=your_convex_deployment
 NEXT_PUBLIC_CONVEX_URL=your_convex_url
