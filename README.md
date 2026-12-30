@@ -26,8 +26,8 @@ Gemini **never** guesses numeric scores. All scores are computed deterministical
 
 | Score | Formula / Weights |
 | :--- | :--- |
-| **Market Potential (0–100)** | Base `30` + Market Claim Support (`0–35`) + Live Citation Coverage (`0–20`) + Risk Headroom (`0–15`) |
-| **Scalability (0–100)** | Base `30` + Revenue Model Viability (`0–40`; High=+15, Med=+9, Low=+3) + Competitor Differentiation (`0–15`) + Traction/Tech Support (`0–15`) |
+| **Market Potential (0–100)** | Base `10` + Market Claim Support (`0–45`) + Live Citation Coverage (`0–25`) + Risk Headroom (`0–20`) |
+| **Scalability (0–100)** | Base `10` + Revenue Model Viability (`0–40`; High=+15, Med=+9, Low=+3, scaled by `supportRatio / 0.3` when `< 0.3`) + Competitor Differentiation (`0–25`) + Traction/Tech Support (`0–25`) |
 | **Overall Score (0–100)** | `35%` Market Potential + `30%` Scalability + `25%` Weighted Claim Support Ratio + `10%` Risk Profile |
 
 Claim verdict weights: `Supported = 1.0`, `Partially Supported = 0.6`, `Unsupported = 0.25`, `Contradicted = 0.0`.
