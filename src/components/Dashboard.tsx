@@ -266,7 +266,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-8">
-      {/* Top Actions */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <button
           type="button"
@@ -308,7 +307,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         </div>
       </div>
 
-      {/* Telemetry Bar */}
       {telemetry && (
         <div className="rounded-xl bg-[#0C0E0D] border border-white/8 px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs font-mono">
           <div className="flex items-center gap-2">
@@ -350,7 +348,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         </div>
       )}
 
-      {/* Header Profile */}
       <div className="rounded-2xl bg-[#0C0E0D] border border-white/8 p-6 md:p-8 space-y-4">
         <span className="text-xs font-medium text-[#D8C78E] block">
           Evaluation summary
@@ -366,7 +363,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         </div>
       </div>
 
-      {/* Main Scoring Grid */}
       <MagicBento
         columns={3}
         rowHeight={260}
@@ -469,7 +465,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         ]}
       />
 
-      {/* Claim Verification Ledger */}
       {result.claims && result.claims.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
@@ -538,7 +533,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         </div>
       )}
 
-      {/* Revenue Models */}
       <div className="space-y-4">
         <h2 className="text-lg font-semibold font-display text-[#F2F2EE]">
           Revenue models
@@ -575,7 +569,6 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         />
       </div>
 
-      {/* Risks & Competitors */}
       <MagicBento
         columns={2}
         rowHeight={220}
