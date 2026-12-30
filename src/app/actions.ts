@@ -6,6 +6,7 @@ import { extractClaims } from '@/lib/pipeline/extractClaims';
 import { retrieveEvidence } from '@/lib/pipeline/retrieveEvidence';
 import { verifyClaims } from '@/lib/pipeline/verifyClaims';
 import { computePitchHash, estimateCostUsd } from '@/lib/pipeline/utils';
+import { validateStartupInput } from '@/lib/pipeline/validateInput';
 import { computeDeterministicScores } from '@/lib/scoring';
 
 export async function getPitchHashAction(
@@ -34,12 +35,14 @@ export async function evaluateStartupAction(
   const trimmedName = name?.trim() ?? '';
   const trimmedDescription = description?.trim() ?? '';
 
-  if (!trimmedName) {
-    return { success: false, error: 'Startup name is required.' };
-  }
-
-  if (!trimmedDescription) {
-    return { success: false, error: 'Startup description is required.' };
+  const validation = validateStartupInput(trimmedName, trimmedDescription);
+  if (!validation.valid) {
+    return {
+      success: false,
+      error:
+        validation.reason ||
+        'Please enter a valid startup name and description.',
+    };
   }
 
   const pipelineStart = Date.now();
@@ -48,8 +51,17 @@ export async function evaluateStartupAction(
   try {
     const ai = new GoogleGenAI({ apiKey });
 
-    // Stage 1: Claim & Entity Extraction
+    // Stage 1: Claim & Entity Extraction (includes semantic pitch validity gate)
     const stage1 = await extractClaims(ai, trimmedName, trimmedDescription);
+
+    if (!stage1.isValidStartupPitch || stage1.claims.length === 0) {
+      return {
+        success: false,
+        error:
+          stage1.rejectionReason ||
+          'Input does not describe a verifiable startup concept.',
+      };
+    }
 
     // Stage 2: Live Evidence Retrieval (Google Search Grounding + optional Tavily fallback)
     const stage2 = await retrieveEvidence(ai, trimmedName, stage1.claims);
