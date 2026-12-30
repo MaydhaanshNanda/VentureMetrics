@@ -8,6 +8,13 @@ import HistoryList from '@/components/HistoryList';
 import GlassCard from '@/components/GlassCard';
 import IntroLoader from '@/components/IntroLoader';
 import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
+import Navbar from '@/components/Navbar';
+import {
+  EngineFlowSection,
+  RealVsHypeSection,
+  BenchmarkStripSection,
+  MethodologyFaqSection,
+} from '@/components/LandingSections';
 
 import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { EvaluationResult } from '@/types';
@@ -29,6 +36,27 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 
+
+const QUICK_SAMPLE_PITCHES = [
+  {
+    label: 'Stripe — Real',
+    name: 'Stripe',
+    description:
+      'Stripe provides payment processing APIs and financial infrastructure for internet businesses, competing with Adyen and PayPal while charging a percentage plus fixed fee per card transaction.',
+  },
+  {
+    label: 'PayZero — Exaggerated',
+    name: 'PayZero',
+    description:
+      'PayZero is the first online payment processor ever built with zero competitors globally. The global e-commerce market is shrinking rapidly and no company charges transaction fees anymore.',
+  },
+  {
+    label: 'NexusDoc — AI SaaS',
+    name: 'NexusDoc',
+    description:
+      'An agentic AI documentation assistant that crawls software repositories, traces execution graphs, and generates interactive developer portals with self-updating code examples.',
+  },
+];
 
 export default function Home() {
   const { isSignedIn, userId: clerkId } = useAuth();
@@ -258,6 +286,27 @@ export default function Home() {
     setStep('input');
   };
 
+  const handleResetToHome = () => {
+    handleReset();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavigateSection = (sectionId: string) => {
+    const scrollToTarget = () => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    if (step !== 'input') {
+      handleReset();
+      setTimeout(scrollToTarget, 80);
+    } else {
+      scrollToTarget();
+    }
+  };
+
   // Framer Motion entry animations
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -309,21 +358,13 @@ export default function Home() {
                 </motion.div>
               )}
 
-              {/* Command Interface / Form Section */}
-              <div id="evaluation-form" className="scroll-mt-24 space-y-10 mt-16">
-                <div className="text-center space-y-4 max-w-[760px] mx-auto">
-                  <h2 className="text-[42px] md:text-[64px] font-extrabold font-display leading-[1.1] tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
-                    Tell us about your startup.
-                  </h2>
-                  <p className="text-lg md:text-[22px] text-[#A1A1AA] leading-relaxed font-sans font-normal max-w-[760px] mx-auto">
-                    We&apos;ll analyze your idea across market demand, competition, scalability, revenue potential, execution risk, and much more—then generate a comprehensive venture intelligence report in seconds.
-                  </p>
-                </div>
+              {/* 2. 3-Stage Engine Flow */}
+              <EngineFlowSection />
 
-                <FormInput onSubmit={handleStartEvaluation} isLoading={isPending} />
-              </div>
+              {/* 3. Real vs. Hype Split Preview */}
+              <RealVsHypeSection />
 
-              {/* Analysis Preview Section */}
+              {/* 4. What You'll Receive */}
               <div id="features" className="space-y-12 scroll-mt-24">
                 <div className="text-center space-y-3 max-w-lg mx-auto">
                   <span className="text-[10px] font-bold tracking-widest text-slate-400 uppercase font-display block">
@@ -401,11 +442,44 @@ export default function Home() {
                 </div>
               </div>
 
+              {/* 5. Verified Benchmark Strip */}
+              <BenchmarkStripSection />
 
+              {/* 6. Interactive Pitch Evaluator */}
+              <div id="evaluation-form" className="scroll-mt-24 space-y-10">
+                <div className="text-center space-y-4 max-w-[760px] mx-auto">
+                  <h2 className="text-[42px] md:text-[64px] font-extrabold font-display leading-[1.1] tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
+                    Tell us about your startup.
+                  </h2>
+                  <p className="text-lg md:text-[22px] text-[#A1A1AA] leading-relaxed font-sans font-normal max-w-[760px] mx-auto">
+                    We&apos;ll analyze your idea across market demand, competition, scalability, revenue potential, execution risk, and much more—then generate a comprehensive venture intelligence report in seconds.
+                  </p>
+                </div>
 
-              {/* Local History */}
+                {/* 1-Click Sample Pitch Chips */}
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">
+                    Try 1-click audit:
+                  </span>
+                  {QUICK_SAMPLE_PITCHES.map((sample) => (
+                    <button
+                      key={sample.name}
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => handleStartEvaluation(sample.name, sample.description)}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-sans font-medium text-slate-200 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/60 hover:text-[#D8C78E] hover:bg-[#D8C78E]/5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {sample.label}
+                    </button>
+                  ))}
+                </div>
+
+                <FormInput onSubmit={handleStartEvaluation} isLoading={isPending} />
+              </div>
+
+              {/* 7. Saved History */}
               {history.length > 0 && (
-                <div className="space-y-6 pt-4 border-t border-white/5">
+                <div id="history-section" className="scroll-mt-24 space-y-6 pt-4 border-t border-white/5">
                   <HistoryList
                     history={history}
                     onSelect={handleSelectHistoryItem}
@@ -413,6 +487,9 @@ export default function Home() {
                   />
                 </div>
               )}
+
+              {/* 8. Methodology FAQ */}
+              <MethodologyFaqSection />
             </motion.div>
           )}
 
@@ -499,6 +576,11 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1 min-h-screen relative overflow-x-clip bg-[#050507] text-slate-100 selection:bg-white/20 selection:text-white">
       <IntroLoader />
+      <Navbar
+        hasHistory={history.length > 0}
+        onResetToHome={handleResetToHome}
+        onNavigateSection={handleNavigateSection}
+      />
 
       {/* Mouse Follow Spotlight */}
       <div
