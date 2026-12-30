@@ -69,7 +69,7 @@ export async function retrieveEvidence(
 
   const hasTavilyKey = Boolean(process.env.TAVILY_API_KEY?.trim());
 
-  // Primary: Tavily live web search (saves a Gemini call per pitch & yields real URLs + verbatim snippets)
+  // Prefer Tavily for direct URLs and snippets; fall back to Gemini grounding below
   if (hasTavilyKey) {
     const tavilyBatches = await Promise.all(
       claims.slice(0, 6).map((c) => fetchTavilyFallback(c.searchQuery, c.id))
@@ -94,7 +94,6 @@ export async function retrieveEvidence(
     }
   }
 
-  // Fallback: Gemini Google Search Grounding (only when TAVILY_API_KEY is missing or Tavily returned 0 results)
   modelUsed = 'gemini-2.5-flash';
   const claimsList = claims
     .map(
@@ -124,7 +123,6 @@ ${claimsList}`;
     const chunks = result.groundingMetadata?.groundingChunks ?? [];
     const supports = result.groundingMetadata?.groundingSupports ?? [];
 
-    // Build real evidence items strictly from groundingMetadata
     if (supports.length > 0 && chunks.length > 0) {
       supports.forEach((support, sIdx) => {
         const snippet = support.segment?.text?.trim();
@@ -138,7 +136,7 @@ ${claimsList}`;
           if (seenUrls.has(dedupeKey)) continue;
           seenUrls.add(dedupeKey);
 
-          // Assign to matching claim id if present in snippet, else distribute round-robin
+          // Match claim id in snippet if present, otherwise round-robin
           const matchedClaim =
             claims.find((c) => snippet.includes(c.id)) ??
             claims[sIdx % Math.max(1, claims.length)];
@@ -153,7 +151,6 @@ ${claimsList}`;
         }
       });
     } else if (chunks.length > 0) {
-      // Fallback if groundingChunks returned without groundingSupports
       chunks.forEach((chunk, idx) => {
         const web = chunk.web;
         if (!web || !isValidHttpUrl(web.uri)) return;
