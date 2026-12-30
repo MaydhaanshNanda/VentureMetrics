@@ -57,6 +57,11 @@ async function runSingle(
 ) {
   const t0 = Date.now();
   const s1 = await extractClaims(ai, startupName, startupDescription);
+  if (!s1.isValidStartupPitch || s1.claims.length === 0) {
+    throw new Error(
+      s1.rejectionReason || 'Rejected by Stage 1 semantic pitch gate'
+    );
+  }
   const s2 = await retrieveEvidence(ai, startupName, s1.claims);
   const s3 = await verifyClaims(
     ai,
