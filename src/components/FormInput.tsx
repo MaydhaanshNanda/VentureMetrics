@@ -10,7 +10,7 @@ interface FormInputProps {
   isLoading: boolean;
 }
 
-type FormStyle = 7 | 9 | 11 | 12 | 13 | 14 | 15;
+type FormStyle = 7 | 8 | 9 | 11 | 12 | 13 | 14 | 15;
 
 interface SamplePitch {
   name: string;
@@ -50,6 +50,12 @@ const FORM_VARIANTS: {
     name: 'Focus Flow',
     eyebrow: '01 / 02 · VENTURE IDENTITY',
     heading: 'What are you building?',
+  },
+  {
+    id: 8,
+    name: 'Swiss Grid',
+    eyebrow: 'INDEX',
+    heading: 'Swiss Grid Brutalist Index',
   },
   {
     id: 9,
@@ -96,6 +102,9 @@ const SIGNAL_AXES = [
   { key: 'tech', label: 'TECH' },
   { key: 'segment', label: 'SEG' },
 ] as const;
+
+const SWISS_TICKER_TEXT =
+  'FIGMA 95/100 · SKYMAILX 51/100 · 100% CITATION FAITHFULNESS · 0.25 SCORE VARIANCE · TAVILY LIVE SEARCH · GEMINI 2.5 · ';
 
 const SPRING = { type: 'spring', stiffness: 120, damping: 20 } as const;
 
@@ -227,6 +236,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [stage, setStage] = useState<1 | 2>(1);
+  const [swissField, setSwissField] = useState<'01' | '02'>('01');
 
   const signals = useMemo(() => detectSignals(name, description), [name, description]);
   const charCount = description.length;
@@ -535,7 +545,164 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
         </form>
       )}
 
-      {formStyle !== 7 && (
+      {/* Variant 8: Swiss Grid Brutalist Index */}
+      {formStyle === 8 && (
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-5xl mx-auto rounded-none border border-white/15 bg-[#050507]"
+        >
+          <div className="border-b border-white/15 px-4 py-2 overflow-hidden">
+            <motion.div
+              className="flex w-max font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8C78E]/80 whitespace-nowrap"
+              animate={{ x: ['0%', '-50%'] }}
+              transition={{ repeat: Infinity, duration: 30, ease: 'linear' }}
+            >
+              <span className="pr-4">{SWISS_TICKER_TEXT}{SWISS_TICKER_TEXT}</span>
+              <span aria-hidden="true" className="pr-4">{SWISS_TICKER_TEXT}{SWISS_TICKER_TEXT}</span>
+            </motion.div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12">
+            <div className="md:col-span-3 border-b md:border-b-0 md:border-r border-white/15 p-6 flex flex-col justify-between gap-8">
+              <div className="space-y-1">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                  INDEX
+                </span>
+                <div className="h-16 sm:h-20 relative overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={swissField}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="block font-display text-6xl sm:text-7xl font-bold leading-none tracking-tight text-[#D8C78E]"
+                    >
+                      {swissField}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 pb-1 border-b border-white/10">
+                  PRESETS
+                </span>
+                <div className="flex flex-col gap-1.5">
+                  {SAMPLE_PITCHES.map((sample, idx) => (
+                    <button
+                      key={sample.name}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => {
+                        loadPreset(sample);
+                        setSwissField('02');
+                      }}
+                      className="text-left font-mono text-xs text-slate-400 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50 py-0.5"
+                    >
+                      [0{idx + 1}] {sample.tabLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-9 flex flex-col divide-y divide-white/15">
+              <div className="p-6 space-y-2">
+                <label
+                  htmlFor="v8-startup-name"
+                  className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500"
+                >
+                  ENTITY
+                </label>
+                <input
+                  id="v8-startup-name"
+                  type="text"
+                  value={name}
+                  onFocus={() => setSwissField('01')}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={100}
+                  placeholder="Enter startup name"
+                  className="w-full bg-transparent text-2xl sm:text-3xl font-display font-bold tracking-tight text-white placeholder-slate-700 focus:outline-none rounded-none"
+                />
+              </div>
+
+              <div className="p-6 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="v8-startup-desc"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500"
+                  >
+                    THESIS
+                  </label>
+                  <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
+                    {charCount}/1200
+                  </span>
+                </div>
+                <textarea
+                  id="v8-startup-desc"
+                  rows={5}
+                  value={description}
+                  onFocus={() => setSwissField('02')}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={1200}
+                  placeholder="Describe the product, target market, revenue model, and competitors..."
+                  className="w-full bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-700 leading-relaxed focus:outline-none resize-none rounded-none font-sans"
+                />
+              </div>
+
+              <div className="px-6 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono">
+                {signals.items.map((sig) => {
+                  const active = Boolean(sig.value);
+                  return (
+                    <span
+                      key={sig.key}
+                      className={`inline-flex items-center gap-2 transition-colors ${
+                        active ? 'text-[#D8C78E]' : 'text-slate-600'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-none transition-colors ${
+                          active ? 'bg-[#D8C78E]' : 'bg-white/15'
+                        }`}
+                      />
+                      {sig.label.toUpperCase()}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {error && (
+                <div className="p-4 bg-[#0A0A0E]">
+                  <ErrorBanner error={error} />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full rounded-none border-t border-white/15 bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] font-mono font-bold uppercase tracking-[0.2em] py-4 text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Executing Verification
+              </>
+            ) : (
+              <>
+                Run Verification
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </form>
+      )}
+
+      {formStyle !== 7 && formStyle !== 8 && (
       <div className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] relative overflow-hidden">
         {/* Shared 32px emerald-gold drafting grid */}
         <div
