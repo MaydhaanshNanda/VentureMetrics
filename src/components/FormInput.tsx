@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, CornerDownLeft, Loader2, Pencil } from 'lucide-react';
+import { validateStartupInput } from '@/lib/pipeline/validateInput';
 
 interface FormInputProps {
   onSubmit: (name: string, description: string) => void;
@@ -259,13 +260,12 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
     e.preventDefault();
     setError('');
 
-    if (!name.trim()) {
-      setError('Please provide a startup name to begin the evaluation.');
-      return;
-    }
-
-    if (!meetsMinChars) {
-      setError('Please provide a startup description of at least 20 characters.');
+    const validation = validateStartupInput(name, description);
+    if (!validation.valid) {
+      setError(
+        validation.reason ||
+          'Please enter a valid startup name and description.'
+      );
       return;
     }
 
