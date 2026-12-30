@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Check, CornerDownLeft, Loader2, Pencil } from 'lucide-react';
 
 interface FormInputProps {
   onSubmit: (name: string, description: string) => void;
   isLoading: boolean;
 }
 
-type FormStyle = 1 | 2 | 3 | 4 | 5;
+type FormStyle = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 interface SamplePitch {
   name: string;
@@ -50,12 +51,37 @@ const SAMPLE_PITCHES: SamplePitch[] = [
 ];
 
 const FORM_VARIANTS: { id: FormStyle; name: string }[] = [
-  { id: 1, name: 'Command Console' },
   { id: 2, name: 'Split Brief' },
-  { id: 3, name: 'VC Terminal' },
-  { id: 4, name: 'Spotlight Card' },
-  { id: 5, name: 'Bento Studio' },
+  { id: 7, name: 'Focus Flow' },
+  { id: 8, name: 'Swiss Grid' },
+  { id: 9, name: 'Blueprint Radar' },
 ];
+
+const RADAR_AXES = [
+  { key: 'market', label: 'MKT' },
+  { key: 'competition', label: 'CMP' },
+  { key: 'revenue', label: 'REV' },
+  { key: 'tech', label: 'TECH' },
+  { key: 'segment', label: 'SEG' },
+] as const;
+
+const SWISS_TICKER_TEXT =
+  'FIGMA 95/100 · SKYMAILX 51/100 · 100% CITATION FAITHFULNESS · 0.25 SCORE VARIANCE · TAVILY LIVE SEARCH · GEMINI 2.5 · ';
+
+function pentagonPoint(cx: number, cy: number, radius: number, index: number) {
+  const angle = (-90 + index * 72) * (Math.PI / 180);
+  return {
+    x: cx + Math.cos(angle) * radius,
+    y: cy + Math.sin(angle) * radius,
+  };
+}
+
+function pentagonPointsString(cx: number, cy: number, radius: number) {
+  return Array.from({ length: 5 }, (_, i) => {
+    const pt = pentagonPoint(cx, cy, radius, i);
+    return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+  }).join(' ');
+}
 
 const TAG_BADGE_CLASSES: Record<SamplePitch['tagTone'], string> = {
   emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
@@ -151,15 +177,60 @@ function ErrorBanner({ error }: { error: string }) {
 }
 
 export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
-  const [formStyle, setFormStyle] = useState<FormStyle>(1);
+  const [formStyle, setFormStyle] = useState<FormStyle>(2);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState<string>('custom');
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [swissField, setSwissField] = useState<'01' | '02'>('01');
+  const [deckAnimKey, setDeckAnimKey] = useState<string>('custom');
+  const [spotlight, setSpotlight] = useState<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
 
   const signals = useMemo(() => detectSignals(name, description), [name, description]);
   const charCount = description.length;
   const meetsMinChars = description.trim().length >= 20;
+  const signalPct = Math.round((signals.detectedCount / 5) * 100);
+
+  const radarData = useMemo(() => {
+    const cx = 130;
+    const cy = 130;
+    const maxR = 82;
+    const depthBoost = Math.min(1, description.trim().length / 180) * 0.17;
+    const vertices = RADAR_AXES.map((axis, idx) => {
+      const sig = signals.items.find((item) => item.key === axis.key);
+      const ratio = sig?.value ? Math.min(0.95, 0.78 + depthBoost) : 0.22;
+      return pentagonPoint(cx, cy, maxR * ratio, idx);
+    });
+    const points = vertices.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+    return { cx, cy, maxR, vertices, points };
+  }, [signals.items, description]);
+
+  const handleDeckMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSpotlight({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      active: true,
+    });
+  };
+
+  const handleDeckMouseLeave = () => {
+    setSpotlight((prev) => ({ ...prev, active: false }));
+  };
+
+  const advanceToStage2 = () => {
+    if (!name.trim()) {
+      setError('Please enter your startup name to continue.');
+      return;
+    }
+    setError('');
+    setStage(2);
+  };
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -826,9 +897,869 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
         </form>
       )}
 
+      {/* Variant 6: IC Investment Memo (Margin-Annotated Dossier) */}
+      {formStyle === 6 && (
+        <motion.form
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          onSubmit={handleSubmit}
+          className="max-w-4xl mx-auto relative bg-[#09090C] border border-white/12 p-7 sm:p-10 md:p-12 shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)',
+              backgroundSize: '18px 18px',
+            }}
+          />
+          <span aria-hidden="true" className="pointer-events-none absolute -top-px -left-px w-4 h-4 border-t border-l border-[#D8C78E]/50" />
+          <span aria-hidden="true" className="pointer-events-none absolute -top-px -right-px w-4 h-4 border-t border-r border-[#D8C78E]/50" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px w-4 h-4 border-b border-l border-[#D8C78E]/50" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px w-4 h-4 border-b border-r border-[#D8C78E]/50" />
+
+          <div className="relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <span>MEMORANDUM // IC INTAKE</span>
+              <span className="inline-flex items-center gap-1.5 text-[#D8C78E]/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D8C78E]" />
+                STATUS: DRAFT
+              </span>
+            </div>
+
+            <div className="divide-y divide-white/8 border-b border-white/10">
+              <div className="py-3 flex items-baseline gap-4">
+                <span className="w-10 shrink-0 font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                  TO:
+                </span>
+                <span className="text-sm text-slate-400 font-sans">
+                  Investment Committee · VentureMetrics
+                </span>
+              </div>
+              <div className="py-3 flex items-baseline gap-4">
+                <label
+                  htmlFor="v6-startup-name"
+                  className="w-10 shrink-0 font-mono text-[11px] uppercase tracking-wider text-[#D8C78E]"
+                >
+                  RE:
+                </label>
+                <input
+                  id="v6-startup-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={100}
+                  placeholder="Company Name"
+                  className="w-full bg-transparent text-xl sm:text-2xl font-display font-bold tracking-tight text-white placeholder-slate-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6">
+              <div className="md:col-span-8 space-y-4">
+                <label htmlFor="v6-startup-desc" className="sr-only">
+                  Startup pitch thesis
+                </label>
+                <textarea
+                  id="v6-startup-desc"
+                  value={description}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={1200}
+                  placeholder="Draft your executive thesis, market dynamics, revenue mechanics, and competitive moat..."
+                  className="w-full min-h-[224px] bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-600 focus:outline-none resize-none font-sans"
+                  style={{
+                    lineHeight: '32px',
+                    backgroundImage:
+                      'repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(255,255,255,0.03) 31px, rgba(255,255,255,0.03) 32px)',
+                  }}
+                />
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 font-mono text-[11px] text-slate-500">
+                  <span className="uppercase tracking-wider">Cite:</span>
+                  {SAMPLE_PITCHES.map((sample) => (
+                    <button
+                      key={sample.name}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => loadPreset(sample)}
+                      className="text-slate-300 underline decoration-white/20 underline-offset-4 hover:text-[#D8C78E] hover:decoration-[#D8C78E]/60 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {sample.tabLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <aside className="md:col-span-4 md:border-l border-white/10 md:pl-6 flex flex-col justify-between gap-6">
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+                    <span>Live Margin Notes</span>
+                    <span className="text-[#D8C78E]">{signals.detectedCount}/5</span>
+                  </div>
+
+                  <ul className="space-y-3">
+                    {signals.items.map((sig) => {
+                      const active = Boolean(sig.value);
+                      return (
+                        <li
+                          key={sig.key}
+                          className={`font-mono text-[11px] leading-snug pb-2.5 border-b border-dashed transition-colors ${
+                            active ? 'border-[#D8C78E]/30 text-[#D8C78E]' : 'border-white/10 text-slate-600'
+                          }`}
+                        >
+                          {active ? (
+                            <span className="inline-flex items-start gap-1.5">
+                              <Check className="w-3 h-3 mt-0.5 shrink-0 text-[#D8C78E]" />
+                              <span>
+                                {sig.label}: <span className="text-slate-200">{sig.value}</span>
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="block">
+                              — {sig.label}: awaiting signal
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <p className="font-mono text-[10px] text-slate-500 leading-relaxed">
+                  Claims are extracted verbatim and cross-checked against live search evidence.
+                </p>
+              </aside>
+            </div>
+
+            {error && (
+              <div className="pt-5">
+                <ErrorBanner error={error} />
+              </div>
+            )}
+
+            <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+              <span className="font-mono text-[11px] text-slate-500">
+                <span className={meetsMinChars ? 'text-slate-300' : 'text-slate-500'}>{charCount}</span> / 1200 · min 20 chars
+              </span>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-none bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs font-mono font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    Submit for Diligence
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </motion.form>
+      )}
+
+      {/* Variant 7: Focus-Stage Conversational Flow (2-Step Animated Intake) */}
+      {formStyle === 7 && (
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-2xl mx-auto min-h-[380px] flex flex-col justify-center"
+        >
+          <div className="h-[2px] w-full bg-white/10 overflow-hidden mb-10">
+            <motion.div
+              className="h-full bg-[#D8C78E]"
+              initial={false}
+              animate={{ width: stage === 1 ? '50%' : '100%' }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </div>
+
+          <AnimatePresence mode="wait">
+            {stage === 1 ? (
+              <motion.div
+                key="v7-stage-1"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-8"
+              >
+                <div className="space-y-3">
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                    01 / 02 · VENTURE IDENTITY
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-display font-medium text-slate-300 tracking-tight">
+                    What are you building?
+                  </h2>
+                </div>
+
+                <div>
+                  <label htmlFor="v7-startup-name" className="sr-only">
+                    Startup Name
+                  </label>
+                  <input
+                    id="v7-startup-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        advanceToStage2();
+                      }
+                    }}
+                    disabled={isLoading}
+                    maxLength={100}
+                    placeholder="Company name"
+                    className="w-full bg-transparent border-b border-white/15 focus:border-[#D8C78E] pb-3 text-4xl sm:text-5xl font-display font-bold tracking-tight text-white placeholder-white/20 focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <ErrorBanner error={error} />
+
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={advanceToStage2}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      Continue
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                      Press Enter
+                      <CornerDownLeft className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SAMPLE_PITCHES.map((sample) => (
+                      <button
+                        key={sample.name}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => {
+                          loadPreset(sample);
+                          setStage(2);
+                        }}
+                        className="px-3 py-1.5 rounded-full text-xs font-sans text-slate-400 border border-white/10 bg-white/[0.02] hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {sample.tabLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="v7-stage-2"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-6"
+              >
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => {
+                      setError('');
+                      setStage(1);
+                    }}
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:border-[#D8C78E]/40 text-xs font-sans text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <span className="font-medium text-white truncate max-w-[200px]">
+                      {name.trim() || 'Untitled Venture'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#D8C78E] font-mono text-[10px] uppercase tracking-wider">
+                      <Pencil className="w-3 h-3" />
+                      Edit
+                    </span>
+                  </button>
+
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                    02 / 02 · CORE THESIS
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
+                    Pitch your thesis.
+                  </h2>
+                </div>
+
+                <div>
+                  <label htmlFor="v7-startup-desc" className="sr-only">
+                    Core thesis description
+                  </label>
+                  <textarea
+                    id="v7-startup-desc"
+                    value={description}
+                    onChange={(e) => handleDescriptionChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={1200}
+                    placeholder="What problem do you solve, who pays for it, and why do you win?"
+                    className="w-full min-h-[150px] bg-transparent border-b border-white/15 focus:border-[#D8C78E] py-3 text-lg text-slate-100 placeholder-white/20 leading-relaxed focus:outline-none resize-none transition-colors font-sans"
+                  />
+                </div>
+
+                <ErrorBanner error={error} />
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1.5" title={`${signals.detectedCount}/5 signals detected`}>
+                      {signals.items.map((sig) => (
+                        <span
+                          key={sig.key}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
+                          }`}
+                          title={`${sig.label}${sig.value ? `: ${sig.value}` : ''}`}
+                        />
+                      ))}
+                    </div>
+                    <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-slate-300' : 'text-slate-500'}`}>
+                      {charCount} / 1200
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Running Audit...
+                      </>
+                    ) : (
+                      <>
+                        Run Diligence Audit
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </form>
+      )}
+
+      {/* Variant 8: Swiss Grid Brutalist Index */}
+      {formStyle === 8 && (
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-5xl mx-auto rounded-none border border-white/15 bg-[#050507]"
+        >
+          <div className="border-b border-white/15 px-4 py-2 overflow-hidden">
+            <motion.div
+              className="flex w-max font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8C78E]/80 whitespace-nowrap"
+              animate={{ x: ['0%', '-50%'] }}
+              transition={{ repeat: Infinity, duration: 30, ease: 'linear' }}
+            >
+              <span className="pr-4">{SWISS_TICKER_TEXT}{SWISS_TICKER_TEXT}</span>
+              <span aria-hidden="true" className="pr-4">{SWISS_TICKER_TEXT}{SWISS_TICKER_TEXT}</span>
+            </motion.div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12">
+            <div className="md:col-span-3 border-b md:border-b-0 md:border-r border-white/15 p-6 flex flex-col justify-between gap-8">
+              <div className="space-y-1">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                  INDEX
+                </span>
+                <div className="h-16 sm:h-20 relative overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={swissField}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="block font-display text-6xl sm:text-7xl font-bold leading-none tracking-tight text-[#D8C78E]"
+                    >
+                      {swissField}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 pb-1 border-b border-white/10">
+                  PRESETS
+                </span>
+                <div className="flex flex-col gap-1.5">
+                  {SAMPLE_PITCHES.map((sample, idx) => (
+                    <button
+                      key={sample.name}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => {
+                        loadPreset(sample);
+                        setSwissField('02');
+                      }}
+                      className="text-left font-mono text-xs text-slate-400 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50 py-0.5"
+                    >
+                      [0{idx + 1}] {sample.tabLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-9 flex flex-col divide-y divide-white/15">
+              <div className="p-6 space-y-2">
+                <label
+                  htmlFor="v8-startup-name"
+                  className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500"
+                >
+                  ENTITY
+                </label>
+                <input
+                  id="v8-startup-name"
+                  type="text"
+                  value={name}
+                  onFocus={() => setSwissField('01')}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={100}
+                  placeholder="Enter startup name"
+                  className="w-full bg-transparent text-2xl sm:text-3xl font-display font-bold tracking-tight text-white placeholder-slate-700 focus:outline-none rounded-none"
+                />
+              </div>
+
+              <div className="p-6 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="v8-startup-desc"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500"
+                  >
+                    THESIS
+                  </label>
+                  <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
+                    {charCount}/1200
+                  </span>
+                </div>
+                <textarea
+                  id="v8-startup-desc"
+                  rows={5}
+                  value={description}
+                  onFocus={() => setSwissField('02')}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  disabled={isLoading}
+                  maxLength={1200}
+                  placeholder="Describe the product, target market, revenue model, and competitors..."
+                  className="w-full bg-transparent text-sm sm:text-base text-slate-200 placeholder-slate-700 leading-relaxed focus:outline-none resize-none rounded-none font-sans"
+                />
+              </div>
+
+              <div className="px-6 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono">
+                {signals.items.map((sig) => {
+                  const active = Boolean(sig.value);
+                  return (
+                    <span
+                      key={sig.key}
+                      className={`inline-flex items-center gap-2 transition-colors ${
+                        active ? 'text-[#D8C78E]' : 'text-slate-600'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-none transition-colors ${
+                          active ? 'bg-[#D8C78E]' : 'bg-white/15'
+                        }`}
+                      />
+                      {sig.terminalLabel}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {error && (
+                <div className="p-4 bg-[#0A0A0E]">
+                  <ErrorBanner error={error} />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full rounded-none border-t border-white/15 bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] font-mono font-bold uppercase tracking-[0.2em] py-4 text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Executing Verification
+              </>
+            ) : (
+              <>
+                Run Verification
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </form>
+      )}
+
+      {/* Variant 9: Blueprint Radar Console (Cutting-Mat Tribute) */}
+      {formStyle === 9 && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-5xl mx-auto rounded-2xl border border-white/12 bg-[#060908] relative overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(216,199,142,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.035) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <svg aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+          </svg>
+          <svg aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+          </svg>
+          <svg aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+          </svg>
+          <svg aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 text-[#D8C78E]/40" viewBox="0 0 14 14">
+            <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1" />
+          </svg>
+
+          <form
+            onSubmit={handleSubmit}
+            className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-9 items-center"
+          >
+            <div className="lg:col-span-7 space-y-5">
+              <div className="space-y-1.5">
+                <span className="block font-mono text-[11px] uppercase tracking-[0.22em] text-[#D8C78E]">
+                  READINESS RADAR
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
+                  Score your pitch signal.
+                </h2>
+              </div>
+
+              <div className="space-y-3.5">
+                <div className="space-y-1.5">
+                  <label htmlFor="v9-startup-name" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                    Startup Name
+                  </label>
+                  <input
+                    id="v9-startup-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={100}
+                    placeholder="e.g., Stripe"
+                    className="w-full rounded-xl bg-[#050507]/90 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="v9-startup-desc" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                      Pitch Thesis
+                    </label>
+                    <span className="font-mono text-[11px] text-slate-500">{charCount}/1200</span>
+                  </div>
+                  <textarea
+                    id="v9-startup-desc"
+                    rows={4}
+                    value={description}
+                    onChange={(e) => handleDescriptionChange(e.target.value)}
+                    disabled={isLoading}
+                    maxLength={1200}
+                    placeholder="Describe your market, competition, revenue model, technology, and customer segment..."
+                    className="w-full rounded-xl bg-[#050507]/90 border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SAMPLE_PITCHES.map((sample) => (
+                  <button
+                    key={sample.name}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => loadPreset(sample)}
+                    className="px-3 py-1 rounded-lg text-xs font-mono text-slate-300 bg-white/[0.03] border border-white/10 hover:border-[#D8C78E]/50 hover:text-[#D8C78E] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {sample.tabLabel}
+                  </button>
+                ))}
+              </div>
+
+              <ErrorBanner error={error} />
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Launching Verification...
+                  </>
+                ) : (
+                  <>
+                    Launch Live Verification
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col items-center justify-center gap-3">
+              <svg
+                viewBox="0 0 260 260"
+                className="w-full max-w-[260px] h-auto"
+                role="img"
+                aria-label={`Five-axis signal readiness radar showing ${signals.detectedCount} of 5 signals detected`}
+              >
+                {[0.33, 0.66, 1].map((scale) => (
+                  <polygon
+                    key={scale}
+                    points={pentagonPointsString(radarData.cx, radarData.cy, radarData.maxR * scale)}
+                    fill="none"
+                    stroke="rgba(255,255,255,0.1)"
+                    strokeWidth="1"
+                  />
+                ))}
+
+                {RADAR_AXES.map((axis, idx) => {
+                  const outer = pentagonPoint(radarData.cx, radarData.cy, radarData.maxR, idx);
+                  const labelPt = pentagonPoint(radarData.cx, radarData.cy, radarData.maxR + 20, idx);
+                  const active = Boolean(signals.items.find((item) => item.key === axis.key)?.value);
+                  return (
+                    <g key={axis.key}>
+                      <line
+                        x1={radarData.cx}
+                        y1={radarData.cy}
+                        x2={outer.x}
+                        y2={outer.y}
+                        stroke="rgba(255,255,255,0.08)"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={labelPt.x}
+                        y={labelPt.y}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        className="font-mono text-[10px] tracking-wider"
+                        fill={active ? '#D8C78E' : '#64748b'}
+                      >
+                        {axis.label}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                <motion.polygon
+                  initial={false}
+                  animate={{ points: radarData.points }}
+                  transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                  fill="rgba(216,199,142,0.16)"
+                  stroke="#D8C78E"
+                  strokeWidth="1.5"
+                />
+
+                {radarData.vertices.map((pt, idx) => (
+                  <motion.circle
+                    key={RADAR_AXES[idx].key}
+                    initial={false}
+                    animate={{ cx: pt.x, cy: pt.y }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                    r="3"
+                    fill="#D8C78E"
+                  />
+                ))}
+              </svg>
+
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                SIGNAL COVERAGE:{' '}
+                <span className="text-[#D8C78E]">
+                  {signals.detectedCount}/5 ({signalPct}%)
+                </span>
+              </p>
+            </div>
+          </form>
+        </motion.div>
+      )}
+
+      {/* Variant 10: Interactive Dossier Deck (Mouse-Spotlight + Card Stack) */}
+      {formStyle === 10 && (
+        <div className="max-w-2xl mx-auto pt-8 pb-2 relative">
+          <div className="flex items-end gap-1.5 pl-4 sm:pl-6 relative z-20 -mb-px">
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => {
+                setActiveTab('custom');
+                setDeckAnimKey(`custom-${Date.now()}`);
+                setName('');
+                setDescription('');
+                setError('');
+              }}
+              className={`px-4 py-2 rounded-t-xl border border-b-0 text-xs font-mono transition-colors cursor-pointer ${
+                activeTab === 'custom'
+                  ? 'bg-[#0A0A0D] border-white/15 text-[#D8C78E]'
+                  : 'bg-[#060608] border-white/8 text-slate-500 hover:text-slate-200'
+              }`}
+            >
+              Your Pitch
+            </button>
+            {SAMPLE_PITCHES.map((sample) => (
+              <button
+                key={sample.name}
+                type="button"
+                disabled={isLoading}
+                onClick={() => {
+                  loadPreset(sample);
+                  setDeckAnimKey(`${sample.name}-${Date.now()}`);
+                }}
+                className={`px-4 py-2 rounded-t-xl border border-b-0 text-xs font-mono transition-colors cursor-pointer ${
+                  activeTab === sample.name
+                    ? 'bg-[#0A0A0D] border-white/15 text-[#D8C78E]'
+                    : 'bg-[#060608] border-white/8 text-slate-500 hover:text-slate-200'
+                }`}
+              >
+                {sample.tabLabel}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-3xl border border-white/6 bg-white/[0.015] rotate-1 -translate-y-4 scale-[0.94]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-3xl border border-white/8 bg-white/[0.02] -rotate-1 -translate-y-2 scale-[0.97]"
+            />
+
+            <div
+              onMouseMove={handleDeckMouseMove}
+              onMouseLeave={handleDeckMouseLeave}
+              className="relative z-10 p-[1px] rounded-3xl transition-shadow"
+              style={{
+                background: spotlight.active
+                  ? `radial-gradient(280px circle at ${spotlight.x}px ${spotlight.y}px, rgba(216,199,142,0.35), rgba(255,255,255,0.10) 45%, rgba(255,255,255,0.06) 100%)`
+                  : 'rgba(255,255,255,0.10)',
+              }}
+            >
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-[23px] bg-[#0A0A0D] p-7 sm:p-8 overflow-hidden"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={deckAnimKey}
+                    initial={{ opacity: 0, y: 10, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    className="space-y-5"
+                  >
+                    <div className="space-y-1.5">
+                      <label htmlFor="v10-startup-name" className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                        Startup Name
+                      </label>
+                      <input
+                        id="v10-startup-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => handleNameChange(e.target.value)}
+                        disabled={isLoading}
+                        maxLength={100}
+                        placeholder="e.g., NexusDoc"
+                        className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors font-sans"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="v10-startup-desc" className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                          Dossier Narrative
+                        </label>
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-1" title={`${signals.detectedCount}/5 signals detected`}>
+                            {signals.items.map((sig) => (
+                              <span
+                                key={sig.key}
+                                className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                                  sig.value ? 'bg-[#D8C78E]' : 'bg-white/15'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className={`font-mono text-[11px] ${meetsMinChars ? 'text-[#D8C78E]' : 'text-slate-500'}`}>
+                            {charCount}/1200
+                          </span>
+                        </div>
+                      </div>
+                      <textarea
+                        id="v10-startup-desc"
+                        rows={5}
+                        value={description}
+                        onChange={(e) => handleDescriptionChange(e.target.value)}
+                        disabled={isLoading}
+                        maxLength={1200}
+                        placeholder="Enter claims about your product, market size, competitors, and pricing model..."
+                        className="w-full rounded-xl bg-[#050507] border border-white/10 focus:border-[#D8C78E]/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none transition-colors resize-none leading-relaxed font-sans"
+                      />
+                    </div>
+
+                    <ErrorBanner error={error} />
+
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Verifying Dossier...
+                        </>
+                      ) : (
+                        <>
+                          Verify Dossier
+                          <ArrowRight className="w-4 h-4" />
+                        </>
+                      )}
+                    </button>
+                  </motion.div>
+                </AnimatePresence>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Temporary Floating Switcher Pill */}
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full bg-[#09090B]/90 backdrop-blur-2xl border border-white/15 px-3 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.75)] whitespace-nowrap">
-        <span className="text-[11px] font-mono text-slate-400 pr-1">Form:</span>
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] overflow-x-auto flex items-center gap-1 rounded-full bg-[#09090B]/90 backdrop-blur-2xl border border-white/15 px-2.5 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.75)] whitespace-nowrap">
+        <span className="text-[11px] font-mono text-slate-400 pr-1 shrink-0">Form:</span>
         {FORM_VARIANTS.map((variant) => {
           const active = formStyle === variant.id;
           return (
@@ -836,7 +1767,8 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
               key={variant.id}
               type="button"
               onClick={() => setFormStyle(variant.id)}
-              className={`w-6 h-6 rounded-full text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+              title={`${variant.id} · ${variant.name}`}
+              className={`w-5 h-5 sm:w-6 sm:h-6 shrink-0 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#D8C78E] text-[#050507]'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
@@ -846,7 +1778,7 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
             </button>
           );
         })}
-        <span className="hidden sm:inline-block text-[11px] font-mono text-[#D8C78E] pl-1.5 border-l border-white/10">
+        <span className="hidden md:inline-block text-[11px] font-mono text-[#D8C78E] pl-1.5 ml-0.5 border-l border-white/10 shrink-0">
           {formStyle} · {activeVariantName}
         </span>
       </div>
