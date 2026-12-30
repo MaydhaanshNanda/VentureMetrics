@@ -80,35 +80,39 @@ export function computeDeterministicScores(
     40,
     highRiskCount * 10 + medRiskCount * 5 + lowRiskCount * 2
   );
-  const riskHeadroomPoints = Math.round(((40 - riskPenalty) / 40) * 15);
+  const riskHeadroomPoints = Math.round(((40 - riskPenalty) / 40) * 20);
 
-  // Market Potential (0-100): Base 30 + Market Support 35 + Citation Coverage 20 + Risk Headroom 15
-  const marketBase = 30;
-  const marketSupportPoints = Math.round(marketSupportRatio * 35);
-  const marketCitationPoints = Math.round(citationCoverage * 20);
+  // Market Potential (0-100): Base 10 + Market Support 45 + Citation Coverage 25 + Risk Headroom 20
+  const marketBase = 10;
+  const marketSupportPoints = Math.round(marketSupportRatio * 45);
+  const marketCitationPoints = Math.round(citationCoverage * 25);
   const marketPotentialScore = clampScore(
     marketBase + marketSupportPoints + marketCitationPoints + riskHeadroomPoints
   );
 
   // Revenue model viability distribution (High=15, Medium=9, Low=3, capped at 40)
+  // Scale down when weighted claim support ratio < 0.3 so unverified pitches can't earn high revenue points
   const revenuePointsRaw = revenueModels.reduce((sum, rm) => {
     if (rm.viability === 'High') return sum + 15;
     if (rm.viability === 'Medium') return sum + 9;
     return sum + 3;
   }, 0);
-  const revenuePoints = Math.min(40, revenuePointsRaw);
+  const revenueMultiplier = allSupportRatio < 0.3 ? allSupportRatio / 0.3 : 1;
+  const revenuePoints = Math.round(
+    Math.min(40, revenuePointsRaw) * revenueMultiplier
+  );
 
-  // Competitor differentiation completeness (3+ distinct competitors with detail = full 15)
+  // Competitor differentiation completeness (5 distinct competitors with detail = full 25)
   const validCompetitors = competitors.filter(
     (c) => c.name.trim().length > 0 && c.differentiation.trim().length >= 15
   ).length;
-  const competitorPoints = Math.min(15, validCompetitors * 5);
+  const competitorPoints = Math.min(25, validCompetitors * 5);
 
-  // Traction/Tech support points (up to 15)
-  const techSupportPoints = Math.round(techSupportRatio * 15);
+  // Traction/Tech support points (up to 25)
+  const techSupportPoints = Math.round(techSupportRatio * 25);
 
-  // Scalability (0-100): Base 30 + Revenue 40 + Competitor Moat 15 + Tech Support 15
-  const scalabilityBase = 30;
+  // Scalability (0-100): Base 10 + Revenue 40 + Competitor Moat 25 + Tech Support 25
+  const scalabilityBase = 10;
   const scalabilityScore = clampScore(
     scalabilityBase + revenuePoints + competitorPoints + techSupportPoints
   );
@@ -137,7 +141,7 @@ export function computeDeterministicScores(
       label: 'Market Claim Support',
       category: 'market',
       points: marketSupportPoints,
-      maxPoints: 35,
+      maxPoints: 45,
       rationale: `${marketClaims.length || totalClaims} evaluated claim(s) weighted by verification verdict`,
     },
     {
@@ -145,7 +149,7 @@ export function computeDeterministicScores(
       label: 'Live Citation Coverage',
       category: 'market',
       points: marketCitationPoints,
-      maxPoints: 20,
+      maxPoints: 25,
       rationale: `${citedCount}/${claims.length} claims backed by retrieved URL & snippet`,
     },
     {
@@ -153,7 +157,7 @@ export function computeDeterministicScores(
       label: 'Risk Headroom',
       category: 'market',
       points: riskHeadroomPoints,
-      maxPoints: 15,
+      maxPoints: 20,
       rationale: `${highRiskCount} high, ${medRiskCount} medium, ${lowRiskCount} low impact risks`,
     },
     // Scalability breakdown
@@ -163,14 +167,14 @@ export function computeDeterministicScores(
       category: 'scalability',
       points: revenuePoints,
       maxPoints: 40,
-      rationale: `${revenueModels.filter((r) => r.viability === 'High').length} High, ${revenueModels.filter((r) => r.viability === 'Medium').length} Medium, ${revenueModels.filter((r) => r.viability === 'Low').length} Low`,
+      rationale: `${revenueModels.filter((r) => r.viability === 'High').length} High, ${revenueModels.filter((r) => r.viability === 'Medium').length} Medium, ${revenueModels.filter((r) => r.viability === 'Low').length} Low${revenueMultiplier < 1 ? ` (scaled to ${Math.round(revenueMultiplier * 100)}% due to low claim support)` : ''}`,
     },
     {
       key: 'scalability_competitor_moat',
       label: 'Competitor Differentiation',
       category: 'scalability',
       points: competitorPoints,
-      maxPoints: 15,
+      maxPoints: 25,
       rationale: `${validCompetitors} competitor(s) mapped with clear differentiation`,
     },
     {
@@ -178,7 +182,7 @@ export function computeDeterministicScores(
       label: 'Traction & Tech Support',
       category: 'scalability',
       points: techSupportPoints,
-      maxPoints: 15,
+      maxPoints: 25,
       rationale: `${techClaims.length || totalClaims} claim(s) checked against evidence`,
     },
     // Overall breakdown
