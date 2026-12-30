@@ -51,23 +51,23 @@ export default function Navbar({
 
   return (
     <header className="fixed top-8 inset-x-0 z-40 px-4 md:px-6 pointer-events-none">
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div className="w-full flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-3">
         {/* Left Capsule: Wordmark */}
-        <div className={`${CAPSULE_CLASS} px-4 py-2 flex items-center`}>
+        <div className={`${CAPSULE_CLASS} h-9 px-4 flex items-center md:justify-self-start`}>
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
               onResetToHome();
             }}
-            className="font-display font-semibold tracking-tight text-base text-[#F2F2EE] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8C78E] rounded-sm"
+            className="font-display font-semibold tracking-tight text-sm sm:text-base leading-none text-[#F2F2EE] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8C78E] rounded-sm"
           >
             Venture<span className="text-[#D8C78E]">Metrics</span>
           </button>
         </div>
 
         {/* Center Capsule: Desktop Navigation with PillNav */}
-        <div className="hidden md:flex pointer-events-auto">
+        <div className="hidden md:flex items-center md:justify-self-center pointer-events-auto">
           <PillNav
             ariaLabel="Primary"
             items={navLinks.map((link) => ({ label: link.label }))}
@@ -96,19 +96,19 @@ export default function Navbar({
         </div>
 
         {/* Right Capsule: Actions & Mobile Trigger */}
-        <div className={`${CAPSULE_CLASS} px-2.5 py-1.5 flex items-center gap-2`}>
-          <div className="hidden md:flex items-center gap-2">
+        <div className={`${CAPSULE_CLASS} h-9 px-1 flex items-center gap-1.5 md:justify-self-end`}>
+          <div className="hidden md:flex items-center gap-1.5">
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="VentureMetrics on GitHub"
-              className="w-8 h-8 rounded-full border border-white/15 bg-white/[0.06] hover:border-[#D8C78E]/60 hover:text-white text-slate-200 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
+              className="w-7 h-7 rounded-full border border-white/15 bg-white/[0.06] hover:border-[#D8C78E]/60 hover:text-white text-slate-200 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
             >
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                className="w-4 h-4 fill-current"
+                className="w-3.5 h-3.5 fill-current"
               >
                 <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
               </svg>
@@ -118,7 +118,7 @@ export default function Navbar({
               <SignInButton mode="modal">
                 <button
                   type="button"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-sans font-medium bg-white/10 border border-white/15 text-white hover:bg-white/15 hover:border-[#D8C78E]/60 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
+                  className="h-7 px-3 rounded-full text-xs leading-none font-sans font-medium bg-white/10 border border-white/15 text-white hover:bg-white/15 hover:border-[#D8C78E]/60 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
                 >
                   Sign In
                 </button>
@@ -130,13 +130,13 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleLinkClick('evaluation-form')}
-              className="px-4 py-1.5 rounded-full text-xs font-sans font-semibold text-[#060706] bg-[#D8C78E] hover:bg-[#e3d4a2] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
+              className="h-7 px-3.5 rounded-full text-xs leading-none font-sans font-semibold text-[#060706] bg-[#D8C78E] hover:bg-[#e3d4a2] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
             >
               Evaluate pitch
             </button>
           </div>
 
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex md:hidden items-center gap-1.5">
             {isSignedIn && <UserButton />}
             <button
               type="button"
@@ -144,9 +144,9 @@ export default function Navbar({
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="p-2 rounded-full border border-white/15 bg-white/10 text-slate-100 hover:border-[#D8C78E]/60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
+              className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-slate-100 hover:border-[#D8C78E]/60 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
             >
-              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
