@@ -3,15 +3,13 @@ import { GoogleGenAI } from '@google/genai';
 
 export const GEMINI_MODELS = [
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
+  'gemini-2.5-flash-lite',
 ] as const;
 
 // Standard approximate per-1M-token USD pricing for Gemini Flash models
 const MODEL_PRICING: Record<string, { input: number; output: number }> = {
   'gemini-2.5-flash': { input: 0.15, output: 0.6 },
-  'gemini-2.0-flash': { input: 0.1, output: 0.4 },
-  'gemini-1.5-flash': { input: 0.075, output: 0.3 },
+  'gemini-2.5-flash-lite': { input: 0.075, output: 0.3 },
 };
 
 export function computePitchHash(name: string, description: string): string {
@@ -63,6 +61,30 @@ export interface GeminiCallResult {
   groundingMetadata?: GroundingMetadata;
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableError(message: string): boolean {
+  return (
+    message.includes('429') ||
+    message.includes('RESOURCE_EXHAUSTED') ||
+    message.includes('503')
+  );
+}
+
+function parseRetryDelayMs(message: string, attempt: number): number {
+  const match = message.match(/retryDelay["']?\s*[:=]\s*["']?(\d+(?:\.\d+)?)s/i);
+  if (match) {
+    const parsedSeconds = Number(match[1]);
+    if (Number.isFinite(parsedSeconds) && parsedSeconds > 0) {
+      return Math.ceil(parsedSeconds * 1000) + 1000;
+    }
+  }
+  const defaultDelays = [15_000, 30_000, 45_000];
+  return defaultDelays[attempt] ?? 45_000;
+}
+
 export async function callGeminiWithFallback(
   ai: GoogleGenAI,
   params: {
@@ -72,34 +94,48 @@ export async function callGeminiWithFallback(
   }
 ): Promise<GeminiCallResult> {
   const models = params.preferredModels ?? GEMINI_MODELS;
+  const maxRetriesPerModel = 3;
   let lastError: unknown = null;
 
   for (const model of models) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: params.contents,
-        config: params.config as never,
-      });
+    for (let attempt = 0; attempt <= maxRetriesPerModel; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: params.contents,
+          config: params.config as never,
+        });
 
-      if (response && response.text) {
-        const usage = response.usageMetadata;
-        const candidate = response.candidates?.[0] as
-          | { groundingMetadata?: GroundingMetadata }
-          | undefined;
+        if (response && response.text) {
+          const usage = response.usageMetadata;
+          const candidate = response.candidates?.[0] as
+            | { groundingMetadata?: GroundingMetadata }
+            | undefined;
 
-        return {
-          text: response.text,
-          modelUsed: model,
-          inputTokens: usage?.promptTokenCount ?? 0,
-          outputTokens: usage?.candidatesTokenCount ?? 0,
-          groundingMetadata: candidate?.groundingMetadata,
-        };
+          return {
+            text: response.text,
+            modelUsed: model,
+            inputTokens: usage?.promptTokenCount ?? 0,
+            outputTokens: usage?.candidatesTokenCount ?? 0,
+            groundingMetadata: candidate?.groundingMetadata,
+          };
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        lastError = err;
+
+        if (isRetryableError(msg) && attempt < maxRetriesPerModel) {
+          const delayMs = parseRetryDelayMs(msg, attempt);
+          console.warn(
+            `Model ${model} hit rate limit/busy (attempt ${attempt + 1}/${maxRetriesPerModel}). Retrying in ${delayMs}ms...`
+          );
+          await sleep(delayMs);
+          continue;
+        }
+
+        console.warn(`Model ${model} failed or busy:`, msg);
+        break;
       }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`Model ${model} failed or busy:`, msg);
-      lastError = err;
     }
   }
 
