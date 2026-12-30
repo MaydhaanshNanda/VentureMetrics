@@ -32,7 +32,6 @@ export default function Home() {
   const { isSignedIn, userId: clerkId } = useAuth();
   const { user } = useUser();
 
-  // Convex hooks (server-verified Clerk JWT identity)
   const { isAuthenticated: isConvexAuthenticated } = useConvexAuth();
   const convex = useConvex();
   const upsertUser = useMutation(api.users.upsertUser);
@@ -42,13 +41,14 @@ export default function Home() {
     isConvexAuthenticated ? {} : "skip"
   );
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
+  const [bgStyle, setBgStyle] = useState<1 | 2>(2);
   const [startupName, setStartupName] = useState('');
   const [result, setResult] = useState<EvaluationResult | null>(null);
   const [localHistory, setLocalHistory] = useState<EvaluationResult[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
-  // Hydrate localStorage history after mount to prevent SSR/client hydration mismatches
+  // Wait for mount before reading localStorage to avoid SSR hydration mismatch
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -63,7 +63,6 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Sync Clerk user to Convex only once Convex has verified the JWT
   useEffect(() => {
     if (!isConvexAuthenticated || !isSignedIn || !clerkId || !user) return;
     upsertUser({
@@ -75,7 +74,6 @@ export default function Home() {
     });
   }, [isConvexAuthenticated, isSignedIn, clerkId, user, upsertUser]);
 
-  // Use Convex evaluations when signed in, localStorage otherwise
   const history: EvaluationResult[] = isSignedIn && convexEvaluations
     ? convexEvaluations.map((e) => ({
       startupName: e.startupName,
@@ -133,7 +131,7 @@ export default function Home() {
         'Pitch hash'
       );
 
-      // Check Convex cache (and localStorage cache when signed out) before calling Gemini
+      // Check cache by pitchHash before burning a Gemini call
       if (!options?.forceRefresh) {
         try {
           const cacheStart = performance.now();
@@ -186,7 +184,7 @@ export default function Home() {
         }
       }
 
-      // Enforce per-user rate limit BEFORE burning Gemini tokens
+      // Check rate limit before running the pipeline
       if (isSignedIn && clerkId) {
         try {
           const rateLimit = await withTimeout(
@@ -217,7 +215,6 @@ export default function Home() {
         setResult(evaluationData);
 
         if (isConvexAuthenticated && isSignedIn && clerkId) {
-          // Save to Convex for authenticated users once JWT is verified
           try {
             await withTimeout(
               saveEvaluation({
@@ -244,7 +241,6 @@ export default function Home() {
             console.warn('Failed to save to Convex:', convexErr);
           }
         } else {
-          // Fall back to localStorage for anonymous users
           const updatedHistory = [
             evaluationData,
             ...localHistory.filter((item) => item.startupName.toLowerCase() !== name.toLowerCase()),
@@ -305,7 +301,6 @@ export default function Home() {
     }
   };
 
-  // Framer Motion entry animations
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -336,7 +331,6 @@ export default function Home() {
               className="space-y-28 md:space-y-36 pt-8 md:pt-12"
             >
 
-              {/* Error Banner */}
               {error && (
                 <motion.div
                   variants={itemVariants}
@@ -356,27 +350,41 @@ export default function Home() {
                 </motion.div>
               )}
 
-              {/* 2–5. Unified Landing Showcase */}
-              <LandingShowcase />
-
-              {/* 6. Interactive Pitch Evaluator */}
-              <div id="evaluation-form" className="scroll-mt-24">
-                <FormInput onSubmit={handleStartEvaluation} isLoading={isPending} />
-              </div>
-
-              {/* 7. Saved History */}
-              {history.length > 0 && (
-                <div id="history-section" className="scroll-mt-24 space-y-6 pt-4 border-t border-white/5">
-                  <HistoryList
-                    history={history}
-                    onSelect={handleSelectHistoryItem}
-                    onClear={handleClearHistory}
+              <div className="relative space-y-28 md:space-y-36">
+                {bgStyle === 2 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-16 -bottom-16 left-1/2 -translate-x-1/2 w-screen -z-10"
+                    style={{
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M56 0.5H0.5V56' fill='none' stroke='rgba(242,242,238,0.11)' stroke-width='1' stroke-dasharray='1.5 4.5' stroke-linecap='round'/%3E%3Ccircle cx='0.5' cy='0.5' r='1.1' fill='rgba(216,199,142,0.28)'/%3E%3C/svg%3E")`,
+                      backgroundSize: 'clamp(44px, 3.88vw, 68px) clamp(44px, 3.88vw, 68px)',
+                      backgroundPosition: 'top center',
+                      WebkitMaskImage:
+                        'linear-gradient(to bottom, transparent 0%, black 4%, black 97%, transparent 100%)',
+                      maskImage:
+                        'linear-gradient(to bottom, transparent 0%, black 4%, black 97%, transparent 100%)',
+                    }}
                   />
-                </div>
-              )}
+                )}
 
-              {/* 8. Methodology FAQ */}
-              <MethodologyFaqSection />
+                <LandingShowcase />
+
+                <div id="evaluation-form" className="scroll-mt-24">
+                  <FormInput onSubmit={handleStartEvaluation} isLoading={isPending} />
+                </div>
+
+                {history.length > 0 && (
+                  <div id="history-section" className="scroll-mt-24 space-y-6 pt-4 border-t border-white/5">
+                    <HistoryList
+                      history={history}
+                      onSelect={handleSelectHistoryItem}
+                      onClear={handleClearHistory}
+                    />
+                  </div>
+                )}
+
+                <MethodologyFaqSection />
+              </div>
             </motion.div>
           )}
 
@@ -414,7 +422,6 @@ export default function Home() {
         </AnimatePresence>
       </main>
 
-      {/* Footer */}
       <footer className="w-full py-12 md:py-16 border-t border-white/8 mt-auto relative z-10 bg-[#060706]">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
           <div className="col-span-2 space-y-3">
@@ -474,6 +481,32 @@ export default function Home() {
         <HeroTransitionShowcase>{mainAndFooter}</HeroTransitionShowcase>
       ) : (
         mainAndFooter
+      )}
+
+      {step === 'input' && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#0B0D0C]/90 backdrop-blur-xl border border-white/12 px-3 py-1.5 shadow-2xl flex items-center gap-1.5 text-xs font-mono">
+          <span className="text-[#72766F] pr-1">BG:</span>
+          {([
+            { id: 1 as const, label: 'Normal' },
+            { id: 2 as const, label: 'Dotted Grid' },
+          ]).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setBgStyle(opt.id)}
+              className={`h-6 px-2.5 rounded-full transition-colors cursor-pointer ${
+                bgStyle === opt.id
+                  ? 'bg-[#D8C78E] text-[#060706] font-semibold'
+                  : 'text-[#A8ABA4] hover:text-[#F2F2EE]'
+              }`}
+            >
+              {opt.id}
+            </button>
+          ))}
+          <span className="text-[#A8ABA4] pl-1.5 border-l border-white/10">
+            {bgStyle === 1 ? 'Normal' : 'Dotted Grid'}
+          </span>
+        </div>
       )}
     </div>
   );
