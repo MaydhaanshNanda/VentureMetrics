@@ -3,13 +3,13 @@ import { GoogleGenAI } from '@google/genai';
 
 export const GEMINI_MODELS = [
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
 ] as const;
 
 // Standard approximate per-1M-token USD pricing for Gemini Flash models
 const MODEL_PRICING: Record<string, { input: number; output: number }> = {
   'gemini-2.5-flash': { input: 0.15, output: 0.6 },
-  'gemini-2.5-flash-lite': { input: 0.075, output: 0.3 },
+  'gemini-3.5-flash-lite': { input: 0.075, output: 0.3 },
 };
 
 export function computePitchHash(name: string, description: string): string {
