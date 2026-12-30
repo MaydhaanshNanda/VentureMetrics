@@ -97,7 +97,7 @@ const evaluationArgs = {
   summary: v.string(),
 };
 
-// Look up a cached evaluation by SHA-256 pitchHash
+// Cache lookup by SHA-256 pitchHash
 export const getCachedByPitchHash = query({
   args: { pitchHash: v.string() },
   handler: async (ctx, args) => {
@@ -111,7 +111,6 @@ export const getCachedByPitchHash = query({
   },
 });
 
-// Check current user's uncached evaluation quota in the last hour
 export const getRateLimitStatus = query({
   args: {},
   handler: async (ctx) => {
@@ -148,7 +147,6 @@ export const getRateLimitStatus = query({
   },
 });
 
-// Save a new evaluation for the authenticated user (with per-user rate limiting)
 export const saveEvaluation = mutation({
   args: evaluationArgs,
   handler: async (ctx, args) => {
@@ -166,7 +164,7 @@ export const saveEvaluation = mutation({
       throw new Error("User record not found. Please sign in again.");
     }
 
-    // Enforce per-user rate limit (max 10 uncached evaluations/hour)
+    // Max 10 uncached evaluations/hour per user
     if (args.telemetry?.cacheHit !== true) {
       const since = Date.now() - ONE_HOUR_MS;
       const recent = await ctx.db
@@ -195,7 +193,6 @@ export const saveEvaluation = mutation({
   },
 });
 
-// Get all evaluations for the authenticated user (newest first)
 export const getMyEvaluations = query({
   args: {},
   handler: async (ctx) => {
@@ -217,7 +214,6 @@ export const getMyEvaluations = query({
   },
 });
 
-// Delete a specific evaluation owned by the authenticated user
 export const deleteEvaluation = mutation({
   args: { evaluationId: v.id("evaluations") },
   handler: async (ctx, args) => {
