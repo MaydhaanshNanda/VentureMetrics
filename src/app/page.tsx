@@ -8,11 +8,8 @@ import HistoryList from '@/components/HistoryList';
 import IntroLoader from '@/components/IntroLoader';
 import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
 import Navbar from '@/components/Navbar';
-import {
-  EngineFlowSection,
-  BenchmarkStripSection,
-  MethodologyFaqSection,
-} from '@/components/LandingSections';
+import LandingShowcase from '@/components/LandingShowcase';
+import { MethodologyFaqSection } from '@/components/LandingSections';
 
 import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { validateStartupInput } from '@/lib/pipeline/validateInput';
@@ -356,81 +353,8 @@ export default function Home() {
                 </motion.div>
               )}
 
-              {/* 2. 3-Stage Engine Flow */}
-              <EngineFlowSection />
-
-              {/* 3. What You'll Receive */}
-              <div id="features" className="space-y-10 scroll-mt-24">
-                <div className="space-y-2 max-w-xl">
-                  <span className="text-xs font-medium text-[#D8C78E] block">
-                    Report contents
-                  </span>
-                  <h2 className="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight">
-                    What each evaluation includes
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 border-t border-white/8">
-                  {[
-                    {
-                      num: '01',
-                      title: 'Claim extraction',
-                      detail:
-                        'Parses each pitch into 5–8 atomic, verifiable claims across market, competition, business model, and technology.',
-                    },
-                    {
-                      num: '02',
-                      title: 'Live web citations',
-                      detail:
-                        'Retrieves external sources via Google Search Grounding (with Tavily fallback) and quotes verbatim snippets.',
-                    },
-                    {
-                      num: '03',
-                      title: 'Deterministic scoring',
-                      detail:
-                        'Fixed rubric weights computed in TypeScript with point-by-point breakdowns rather than LLM guesses.',
-                    },
-                    {
-                      num: '04',
-                      title: 'Risk matrix',
-                      detail:
-                        'Regulatory, execution, and market entry risks ranked by impact alongside mitigation steps.',
-                    },
-                    {
-                      num: '05',
-                      title: 'Competitor verification',
-                      detail:
-                        'Direct and indirect competitors mapped against live search results with differentiation notes.',
-                    },
-                    {
-                      num: '06',
-                      title: 'Pipeline telemetry',
-                      detail:
-                        'Stage latencies, token counts, estimated run cost, sources retrieved, and Convex SHA-256 cache hits.',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.num}
-                      className="py-6 md:pr-8 md:even:pl-8 md:even:pr-0 md:even:border-l border-b border-white/8 flex gap-4"
-                    >
-                      <span className="font-mono text-xs tabular-nums text-[#72766F] pt-1 shrink-0">
-                        {item.num}
-                      </span>
-                      <div className="space-y-1.5">
-                        <h3 className="text-sm font-medium font-display text-[#F2F2EE]">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-[#A8ABA4] leading-relaxed font-sans">
-                          {item.detail}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* 5. Verified Benchmark Strip */}
-              <BenchmarkStripSection />
+              {/* 2–5. Unified Landing Showcase */}
+              <LandingShowcase />
 
               {/* 6. Interactive Pitch Evaluator */}
               <div id="evaluation-form" className="scroll-mt-24">
