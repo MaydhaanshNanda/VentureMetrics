@@ -108,7 +108,32 @@ async function main() {
 
   const limitArg = process.argv.find((a) => a.startsWith('--limit='));
   const maxCases = limitArg ? Number(limitArg.split('=')[1]) : cases.length;
-  const activeCases = cases.slice(0, maxCases);
+
+  // Select a balanced mix across groups when --limit is passed
+  const activeCases: BenchmarkCase[] = [];
+  if (maxCases < cases.length) {
+    const groups = new Map<string, BenchmarkCase[]>();
+    for (const c of cases) {
+      const list = groups.get(c.group) ?? [];
+      list.push(c);
+      groups.set(c.group, list);
+    }
+    const groupQueues = Array.from(groups.values());
+    let round = 0;
+    while (activeCases.length < maxCases) {
+      let addedAny = false;
+      for (const queue of groupQueues) {
+        if (round < queue.length && activeCases.length < maxCases) {
+          activeCases.push(queue[round]);
+          addedAny = true;
+        }
+      }
+      if (!addedAny) break;
+      round++;
+    }
+  } else {
+    activeCases.push(...cases);
+  }
 
   console.log(`Running ${activeCases.length} benchmark cases (sequentially with rate-limit delay)...`);
 
@@ -189,7 +214,7 @@ async function main() {
     }
 
     if (i < activeCases.length - 1) {
-      await sleep(6000);
+      await sleep(10000);
     }
   }
 
