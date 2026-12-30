@@ -9,6 +9,7 @@ import GlassCard from '@/components/GlassCard';
 import IntroLoader from '@/components/IntroLoader';
 import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
 import Navbar from '@/components/Navbar';
+import SpringMouseFollow from '@/components/SpringMouseFollow';
 import {
   EngineFlowSection,
   RealVsHypeSection,
@@ -85,22 +86,6 @@ export default function Home() {
   });
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
-
-  // Mouse spotlight positioning
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
 
   // Sync Clerk user to Convex on sign-in
   useEffect(() => {
@@ -582,13 +567,8 @@ export default function Home() {
         onNavigateSection={handleNavigateSection}
       />
 
-      {/* Mouse Follow Spotlight */}
-      <div
-        className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 opacity-60"
-        style={{
-          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(255, 255, 255, 0.04), transparent 85%)`
-        }}
-      />
+      {/* Spring Mouse Follow Spotlight + Orb */}
+      <SpringMouseFollow />
 
       {step === 'input' ? (
         <HeroTransitionShowcase>{mainAndFooter}</HeroTransitionShowcase>
