@@ -19,7 +19,6 @@ export default function IntroLoader() {
       className="fixed inset-0 z-[100] pointer-events-none"
       aria-hidden="true"
     >
-      {/* Left black wall */}
       <motion.div
         initial={{ x: '0%' }}
         animate={{ x: splitting ? '-100%' : '0%' }}
@@ -29,7 +28,6 @@ export default function IntroLoader() {
         }}
         className="absolute top-0 left-0 w-1/2 h-full bg-black pointer-events-auto"
       >
-        {/* CountUp in bottom-left corner */}
         <motion.div
           animate={{ opacity: splitting ? 0 : 1 }}
           transition={{ duration: 0.15 }}
@@ -53,7 +51,6 @@ export default function IntroLoader() {
         </motion.div>
       </motion.div>
 
-      {/* Right black wall */}
       <motion.div
         initial={{ x: '0%' }}
         animate={{ x: splitting ? '100%' : '0%' }}
