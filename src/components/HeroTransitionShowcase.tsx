@@ -104,12 +104,6 @@ export default function HeroTransitionShowcase({
     <div className="relative bg-[#050507]">
       <div ref={ref} className="relative h-[170vh] w-full">
         <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
-          <div className="absolute inset-0 z-10 flex items-center justify-center">
-            <h2 className="text-3xl md:text-5xl font-bold font-display text-white tracking-tight px-6 text-center">
-              Tell us about your startup.
-            </h2>
-          </div>
-
           <div className={`absolute inset-0 z-20 ${done ? 'pointer-events-none' : ''}`}>
             {Array.from({ length: STRIP_COUNT }).map((_, i) => (
               <LouverStrip key={i} index={i} smooth={smooth} reduced={reduced} />
