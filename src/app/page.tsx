@@ -9,7 +9,6 @@ import GlassCard from '@/components/GlassCard';
 import IntroLoader from '@/components/IntroLoader';
 import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
 import Navbar from '@/components/Navbar';
-import SpringMouseFollow from '@/components/SpringMouseFollow';
 import {
   EngineFlowSection,
   RealVsHypeSection,
@@ -566,9 +565,6 @@ export default function Home() {
         onResetToHome={handleResetToHome}
         onNavigateSection={handleNavigateSection}
       />
-
-      {/* Spring Mouse Follow Spotlight + Orb */}
-      <SpringMouseFollow />
 
       {step === 'input' ? (
         <HeroTransitionShowcase>{mainAndFooter}</HeroTransitionShowcase>
