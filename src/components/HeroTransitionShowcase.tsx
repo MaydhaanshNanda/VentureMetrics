@@ -71,7 +71,7 @@ function LouverStrip({
         width: `${widthPct}%`,
         scaleX,
         transformOrigin: 'left center',
-        backgroundImage: 'url(/Hero.webp)',
+        backgroundImage: 'url(/Hero.webp?v=2)',
         backgroundSize: `${STRIP_COUNT * 100}% 100%`,
         backgroundPosition: `${(index / (STRIP_COUNT - 1)) * 100}% center`,
       }}
