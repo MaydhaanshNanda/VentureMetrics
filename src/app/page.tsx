@@ -98,6 +98,14 @@ export default function Home() {
     : localHistory;
 
 
+  const withTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
+    Promise.race([
+      promise,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s`)), ms)
+      ),
+    ]);
+
   const handleStartEvaluation = async (
     name: string,
     description: string,
@@ -109,15 +117,20 @@ export default function Home() {
     setIsPending(true);
 
     try {
-      const pitchHash = await getPitchHashAction(name, description);
+      const pitchHash = await withTimeout(
+        getPitchHashAction(name, description),
+        8_000,
+        'Pitch hash'
+      );
 
       // Check Convex cache (and localStorage cache when signed out) before calling Gemini
       if (!options?.forceRefresh) {
         try {
           const cacheStart = performance.now();
-          const cachedEvaluation = await convex.query(
-            api.evaluations.getCachedByPitchHash,
-            { pitchHash }
+          const cachedEvaluation = await withTimeout(
+            convex.query(api.evaluations.getCachedByPitchHash, { pitchHash }),
+            4_000,
+            'Cache lookup'
           );
           if (cachedEvaluation) {
             const cacheLatencyMs = Math.max(1, Math.round(performance.now() - cacheStart));
@@ -166,7 +179,11 @@ export default function Home() {
       // Enforce per-user rate limit BEFORE burning Gemini tokens
       if (isSignedIn && clerkId) {
         try {
-          const rateLimit = await convex.query(api.evaluations.getRateLimitStatus, {});
+          const rateLimit = await withTimeout(
+            convex.query(api.evaluations.getRateLimitStatus, {}),
+            4_000,
+            'Rate limit check'
+          );
           if (rateLimit && rateLimit.remaining <= 0) {
             setError(
               `Rate limit reached: max ${rateLimit.limit} uncached evaluations per hour. Please try again later or open a cached report from your history.`
@@ -179,7 +196,11 @@ export default function Home() {
         }
       }
 
-      const response = await evaluateStartupAction(name, description);
+      const response = await withTimeout(
+        evaluateStartupAction(name, description),
+        60_000,
+        'Evaluation pipeline'
+      );
 
       if (response.success) {
         const evaluationData = response.data;
@@ -188,23 +209,27 @@ export default function Home() {
         if (isSignedIn && clerkId) {
           // Save to Convex for authenticated users
           try {
-            await saveEvaluation({
-              pitchHash: evaluationData.pitchHash,
-              startupName: evaluationData.startupName,
-              startupDescription: evaluationData.startupDescription,
-              overallScore: evaluationData.overallScore,
-              marketPotentialScore: evaluationData.marketPotentialScore,
-              marketPotentialAnalysis: evaluationData.marketPotentialAnalysis,
-              scalabilityScore: evaluationData.scalabilityScore,
-              scalabilityAnalysis: evaluationData.scalabilityAnalysis,
-              revenueModels: evaluationData.revenueModels,
-              majorRisks: evaluationData.majorRisks,
-              competitors: evaluationData.competitors,
-              claims: evaluationData.claims,
-              scoreBreakdown: evaluationData.scoreBreakdown,
-              telemetry: evaluationData.telemetry,
-              summary: evaluationData.summary,
-            });
+            await withTimeout(
+              saveEvaluation({
+                pitchHash: evaluationData.pitchHash,
+                startupName: evaluationData.startupName,
+                startupDescription: evaluationData.startupDescription,
+                overallScore: evaluationData.overallScore,
+                marketPotentialScore: evaluationData.marketPotentialScore,
+                marketPotentialAnalysis: evaluationData.marketPotentialAnalysis,
+                scalabilityScore: evaluationData.scalabilityScore,
+                scalabilityAnalysis: evaluationData.scalabilityAnalysis,
+                revenueModels: evaluationData.revenueModels,
+                majorRisks: evaluationData.majorRisks,
+                competitors: evaluationData.competitors,
+                claims: evaluationData.claims,
+                scoreBreakdown: evaluationData.scoreBreakdown,
+                telemetry: evaluationData.telemetry,
+                summary: evaluationData.summary,
+              }),
+              6_000,
+              'Saving evaluation'
+            );
           } catch (convexErr) {
             console.error('Failed to save to Convex:', convexErr);
           }

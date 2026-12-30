@@ -78,11 +78,20 @@ function parseRetryDelayMs(message: string, attempt: number): number {
   if (match) {
     const parsedSeconds = Number(match[1]);
     if (Number.isFinite(parsedSeconds) && parsedSeconds > 0) {
-      return Math.ceil(parsedSeconds * 1000) + 1000;
+      return Math.min(5_000, Math.ceil(parsedSeconds * 1000) + 500);
     }
   }
-  const defaultDelays = [15_000, 30_000, 45_000];
-  return defaultDelays[attempt] ?? 45_000;
+  const defaultDelays = [1_500, 3_500];
+  return defaultDelays[attempt] ?? 3_500;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    ),
+  ]);
 }
 
 export async function callGeminiWithFallback(
@@ -94,17 +103,21 @@ export async function callGeminiWithFallback(
   }
 ): Promise<GeminiCallResult> {
   const models = params.preferredModels ?? GEMINI_MODELS;
-  const maxRetriesPerModel = 3;
+  const maxRounds = 2;
   let lastError: unknown = null;
 
-  for (const model of models) {
-    for (let attempt = 0; attempt <= maxRetriesPerModel; attempt++) {
+  for (let round = 0; round < maxRounds; round++) {
+    for (const model of models) {
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: params.contents,
-          config: params.config as never,
-        });
+        const response = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: params.contents,
+            config: params.config as never,
+          }),
+          25_000,
+          `Gemini ${model}`
+        );
 
         if (response && response.text) {
           const usage = response.usageMetadata;
@@ -123,19 +136,19 @@ export async function callGeminiWithFallback(
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         lastError = err;
+        console.warn(`Model ${model} failed or busy (round ${round + 1}/${maxRounds}):`, msg);
 
-        if (isRetryableError(msg) && attempt < maxRetriesPerModel) {
-          const delayMs = parseRetryDelayMs(msg, attempt);
-          console.warn(
-            `Model ${model} hit rate limit/busy (attempt ${attempt + 1}/${maxRetriesPerModel}). Retrying in ${delayMs}ms...`
-          );
-          await sleep(delayMs);
+        // If retryable, immediately try the next fallback model before sleeping
+        if (!isRetryableError(msg)) {
           continue;
         }
-
-        console.warn(`Model ${model} failed or busy:`, msg);
-        break;
       }
+    }
+
+    if (round < maxRounds - 1) {
+      const msg = lastError instanceof Error ? lastError.message : String(lastError ?? '');
+      const delayMs = parseRetryDelayMs(msg, round);
+      await sleep(delayMs);
     }
   }
 

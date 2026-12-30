@@ -27,6 +27,7 @@ async function fetchTavilyFallback(
     const res = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         api_key: apiKey,
         query,
