@@ -21,7 +21,7 @@ const BASE_LINKS = [
 ];
 
 const CAPSULE_CLASS =
-  'pointer-events-auto rounded-full bg-[#09090B]/88 backdrop-blur-2xl border border-white/15 shadow-[0_10px_32px_rgba(0,0,0,0.6)]';
+  'pointer-events-auto rounded-full bg-[#0C0E0D]/90 backdrop-blur-xl border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)]';
 
 export default function Navbar({
   hasHistory,
@@ -60,7 +60,7 @@ export default function Navbar({
               setMobileOpen(false);
               onResetToHome();
             }}
-            className="font-display font-extrabold tracking-tight text-base sm:text-lg text-white cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8C78E] rounded-sm"
+            className="font-display font-semibold tracking-tight text-base text-[#F2F2EE] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8C78E] rounded-sm"
           >
             Venture<span className="text-[#D8C78E]">Metrics</span>
           </button>
@@ -82,14 +82,14 @@ export default function Navbar({
             hoverEffect="fill"
             indicator="dot"
             collapse="never"
-            barColor="rgba(9, 9, 11, 0.88)"
-            textColor="#e2e8f0"
+            barColor="rgba(12, 14, 13, 0.9)"
+            textColor="#d4d7d0"
             highlightColor="#D8C78E"
-            highlightTextColor="#050507"
+            highlightTextColor="#060706"
             style={
               {
-                '--pn-tile': '#050507',
-                '--pn-tile-rim': 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
+                '--pn-tile': '#060706',
+                '--pn-tile-rim': 'inset 0 0 0 1px rgba(242, 242, 238, 0.08)',
               } as React.CSSProperties
             }
           />
@@ -130,9 +130,9 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleLinkClick('evaluation-form')}
-              className="px-4 py-1.5 rounded-full text-xs font-sans font-semibold text-[#050507] bg-[#D8C78E] hover:bg-[#e3d49f] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
+              className="px-4 py-1.5 rounded-full text-xs font-sans font-semibold text-[#060706] bg-[#D8C78E] hover:bg-[#e3d4a2] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E]"
             >
-              Evaluate Pitch
+              Evaluate pitch
             </button>
           </div>
 
@@ -196,9 +196,9 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleLinkClick('evaluation-form')}
-              className="ml-auto px-4 py-1.5 rounded-full text-xs font-sans font-semibold text-[#050507] bg-[#D8C78E] hover:bg-[#e3d49f] transition-colors cursor-pointer"
+              className="ml-auto px-4 py-1.5 rounded-full text-xs font-sans font-semibold text-[#060706] bg-[#D8C78E] hover:bg-[#e3d4a2] transition-colors cursor-pointer"
             >
-              Evaluate Pitch
+              Evaluate pitch
             </button>
           </div>
         </div>

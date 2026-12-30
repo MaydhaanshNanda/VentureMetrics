@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { EvaluationResult } from '@/types';
-import { History, Trash2, ArrowRight, Award } from 'lucide-react';
-import GlassCard from './GlassCard';
+import { Trash2, ArrowRight } from 'lucide-react';
 
 interface HistoryListProps {
   history: EvaluationResult[];
@@ -16,46 +15,44 @@ export default function HistoryList({ history, onSelect, onClear }: HistoryListP
 
   return (
     <div className="w-full max-w-2xl mx-auto mt-12 space-y-4">
-      <div className="flex justify-between items-center px-2">
-        <h3 className="text-sm font-bold tracking-widest text-slate-400 uppercase font-display flex items-center gap-2">
-          <History className="w-4 h-4 text-violet-400" />
-          RECENT EVALUATIONS
+      <div className="flex justify-between items-center">
+        <h3 className="text-sm font-medium text-[#A8ABA4] font-display">
+          Recent evaluations
         </h3>
         <button
+          type="button"
           onClick={onClear}
-          className="text-xs text-rose-400 hover:text-rose-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+          className="text-xs text-[#72766F] hover:text-rose-300 font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
-          Clear History
+          Clear history
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3">
+      <div className="rounded-2xl border border-white/8 bg-[#0C0E0D] divide-y divide-white/6 overflow-hidden">
         {history.map((item, idx) => (
-          <GlassCard
+          <button
             key={idx}
+            type="button"
             onClick={() => onSelect(item)}
-            role="button"
-            className="text-left w-full rounded-2xl p-4 flex items-center justify-between gap-4 cursor-pointer transition-all"
-            maxTilt={2.5}
+            className="group w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D8C78E]"
           >
             <div className="space-y-1 min-w-0 flex-1">
-              <h4 className="font-semibold text-slate-200 font-display text-sm truncate">
+              <h4 className="font-medium text-[#F2F2EE] font-display text-sm truncate">
                 {item.startupName}
               </h4>
-              <p className="text-xs text-slate-400 font-sans truncate">
+              <p className="text-xs text-[#72766F] font-sans truncate">
                 {item.startupDescription}
               </p>
             </div>
 
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-violet-500/10 border border-violet-500/20">
-                <Award className="w-3.5 h-3.5 text-violet-400" />
-                <span className="text-xs font-bold font-display text-violet-300">{item.overallScore}</span>
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
+            <div className="flex items-center gap-4 shrink-0">
+              <span className="font-mono text-sm tabular-nums text-[#D8C78E]">
+                {item.overallScore}
+              </span>
+              <ArrowRight className="w-4 h-4 text-[#72766F] group-hover:text-[#F2F2EE] transition-colors" />
             </div>
-            </GlassCard>
+          </button>
         ))}
       </div>
     </div>

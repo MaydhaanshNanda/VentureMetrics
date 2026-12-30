@@ -82,32 +82,32 @@ export function EngineFlowSection() {
       className="scroll-mt-24 space-y-12"
     >
       <div className="space-y-3 max-w-2xl">
-        <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
-          THE PIPELINE
+        <span className="text-xs font-medium text-[#D8C78E] block">
+          Pipeline
         </span>
         <h2
           id="how-it-works-heading"
-          className="text-3xl md:text-4xl font-bold font-display text-white tracking-tight"
+          className="text-3xl md:text-4xl font-semibold font-display text-[#F2F2EE] tracking-tight"
         >
-          How VentureMetrics verifies a pitch.
+          How VentureMetrics verifies a pitch
         </h2>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
         {PIPELINE_STEPS.map((step, idx) => (
           <div key={step.num} className="relative flex items-stretch">
-            <div className="w-full rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-7 flex flex-col justify-between space-y-5 hover:border-[#D8C78E]/35 transition-colors">
+            <div className="w-full rounded-2xl border border-white/8 bg-[#0C0E0D] p-6 md:p-7 flex flex-col justify-between space-y-5 hover:border-white/15 transition-colors">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs tracking-widest text-[#D8C78E]">
+                <span className="font-mono text-xs tabular-nums text-[#D8C78E]">
                   {step.num}
                 </span>
-                <span className="h-px flex-1 ml-4 bg-[#D8C78E]/20" />
+                <span className="h-px flex-1 ml-4 bg-white/8" />
               </div>
-              <div className="space-y-2.5">
-                <h3 className="text-base font-semibold font-display text-white">
+              <div className="space-y-2">
+                <h3 className="text-base font-medium font-display text-[#F2F2EE]">
                   {step.title}
                 </h3>
-                <p className="text-xs md:text-sm text-slate-400 leading-relaxed font-sans">
+                <p className="text-sm text-[#A8ABA4] leading-relaxed font-sans">
                   {step.description}
                 </p>
               </div>
@@ -143,31 +143,31 @@ export function BenchmarkStripSection() {
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div className="space-y-1.5">
-          <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
-            VERIFIED BENCHMARKS
+          <span className="text-xs font-medium text-[#D8C78E] block">
+            Benchmarks
           </span>
           <h2
             id="benchmarks-heading"
-            className="text-2xl md:text-3xl font-bold font-display text-white tracking-tight"
+            className="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight"
           >
-            Measured across live search runs.
+            Measured across live search runs
           </h2>
         </div>
-        <span className="text-xs font-mono text-slate-500">
-          Source: evals/results.json
+        <span className="text-xs font-mono text-[#72766F]">
+          Internal evaluation suite
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-white/10 rounded-2xl bg-white/[0.02] divide-y sm:divide-y-0 sm:divide-x divide-white/10 overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-white/8 rounded-2xl bg-[#0C0E0D] divide-y sm:divide-y-0 sm:divide-x divide-white/8 overflow-hidden">
         {BENCHMARK_STATS.map((stat) => (
           <div key={stat.label} className="p-6 space-y-2">
-            <div className="text-3xl md:text-4xl font-extrabold font-display text-[#D8C78E] tracking-tight">
+            <div className="text-3xl md:text-4xl font-semibold font-display text-[#D8C78E] tracking-tight tabular-nums">
               {stat.value}
             </div>
-            <div className="text-sm font-semibold font-display text-white">
+            <div className="text-sm font-medium font-display text-[#F2F2EE]">
               {stat.label}
             </div>
-            <p className="text-xs text-slate-400 font-sans leading-relaxed">
+            <p className="text-xs text-[#A8ABA4] font-sans leading-relaxed">
               {stat.note}
             </p>
           </div>
@@ -190,12 +190,12 @@ export function MethodologyFaqSection() {
       className="space-y-6 max-w-3xl mx-auto w-full"
     >
       <div className="text-center space-y-2">
-        <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
-          METHODOLOGY
+        <span className="text-xs font-medium text-[#D8C78E] block">
+          Methodology
         </span>
         <h2
           id="methodology-faq-heading"
-          className="text-2xl md:text-3xl font-bold font-display text-white tracking-tight"
+          className="text-2xl md:text-3xl font-semibold font-display text-[#F2F2EE] tracking-tight"
         >
           How it stays grounded
         </h2>
@@ -205,16 +205,16 @@ export function MethodologyFaqSection() {
         {FAQ_ITEMS.map((item) => (
           <details
             key={item.question}
-            className="group rounded-2xl border border-white/10 bg-white/[0.02] open:border-[#D8C78E]/35 transition-colors"
+            className="group rounded-2xl border border-white/8 bg-[#0C0E0D] open:border-white/15 transition-colors"
           >
-            <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-6 py-4 flex items-center justify-between gap-4 text-sm font-semibold font-display text-white select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E] rounded-2xl">
+            <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-6 py-4 flex items-center justify-between gap-4 text-sm font-medium font-display text-[#F2F2EE] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8C78E] rounded-2xl">
               <span>{item.question}</span>
               <ChevronDown
                 aria-hidden="true"
-                className="w-4 h-4 text-[#D8C78E] shrink-0 transition-transform duration-200 group-open:rotate-180"
+                className="w-4 h-4 text-[#A8ABA4] shrink-0 transition-transform duration-200 group-open:rotate-180"
               />
             </summary>
-            <div className="px-6 pb-5 pt-1 text-xs md:text-sm text-slate-400 leading-relaxed font-sans border-t border-white/5">
+            <div className="px-6 pb-5 pt-2 text-sm text-[#A8ABA4] leading-relaxed font-sans border-t border-white/6">
               {item.answer}
             </div>
           </details>

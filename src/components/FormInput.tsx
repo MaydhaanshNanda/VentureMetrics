@@ -57,13 +57,13 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
   return (
     <div className="w-full relative py-8 sm:py-12">
       <div className="max-w-2xl mx-auto space-y-8">
-        <h2 className="text-center text-3xl sm:text-5xl font-display font-bold tracking-tight text-white">
-          Tell us about your startup.
+        <h2 className="text-center text-3xl sm:text-5xl font-display font-semibold tracking-tight text-[#F2F2EE]">
+          Tell us about your startup
         </h2>
 
         <form
           onSubmit={handleSubmit}
-          className="max-w-2xl mx-auto rounded-2xl border border-white/12 bg-[#060908] p-7 sm:p-9 relative space-y-5"
+          className="max-w-2xl mx-auto rounded-2xl border border-white/10 bg-[#0C0E0D] p-7 sm:p-8 relative space-y-5"
           style={{
             backgroundImage:
               'linear-gradient(to right, rgba(216,199,142,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(216,199,142,0.03) 1px, transparent 1px)',
@@ -98,9 +98,9 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
           <div className="space-y-2">
             <label
               htmlFor="startup-name"
-              className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+              className="block text-xs font-medium text-[#A8ABA4]"
             >
-              Startup Name
+              Startup name
             </label>
             <input
               id="startup-name"
@@ -109,8 +109,8 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
               onChange={(e) => handleNameChange(e.target.value)}
               disabled={isLoading}
               maxLength={100}
-              placeholder="e.g. Stripe"
-              className="w-full rounded-lg bg-[#040605] border border-white/12 px-4 py-3 text-sm sm:text-base text-white placeholder-slate-600 focus:outline-none focus:border-[#D8C78E]/60 transition-colors disabled:opacity-50"
+              placeholder="Stripe"
+              className="w-full rounded-lg bg-[#060706] border border-white/10 px-4 py-3 text-sm sm:text-base text-[#F2F2EE] placeholder-[#555952] focus:outline-none focus:border-[#D8C78E]/60 transition-colors disabled:opacity-50"
             />
           </div>
 
@@ -118,11 +118,11 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="startup-desc"
-                className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+                className="block text-xs font-medium text-[#A8ABA4]"
               >
                 Description
               </label>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] tabular-nums text-[#72766F]">
                 {charCount}/1200
               </span>
             </div>
@@ -133,8 +133,8 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
               onChange={(e) => handleDescriptionChange(e.target.value)}
               disabled={isLoading}
               maxLength={1200}
-              placeholder="Describe what you are building, who it serves, and how it makes money."
-              className="w-full rounded-lg bg-[#040605] border border-white/12 px-4 py-3 text-sm sm:text-base text-white placeholder-slate-600 leading-relaxed focus:outline-none focus:border-[#D8C78E]/60 transition-colors resize-none disabled:opacity-50"
+              placeholder="What you are building, who it serves, and how it makes money"
+              className="w-full rounded-lg bg-[#060706] border border-white/10 px-4 py-3 text-sm sm:text-base text-[#F2F2EE] placeholder-[#555952] leading-relaxed focus:outline-none focus:border-[#D8C78E]/60 transition-colors resize-none disabled:opacity-50"
             />
           </div>
 
@@ -143,16 +143,16 @@ export default function FormInput({ onSubmit, isLoading }: FormInputProps) {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-lg bg-[#D8C78E] hover:bg-[#e4d5a3] text-[#050507] font-semibold py-3.5 text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg bg-[#D8C78E] hover:bg-[#e3d4a2] text-[#060706] font-semibold py-3.5 text-sm inline-flex items-center justify-center gap-2 transition-[background-color,transform] active:scale-[0.99] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Evaluating...
+                Evaluating
               </>
             ) : (
               <>
-                Evaluate Startup
+                Evaluate startup
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
