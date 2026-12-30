@@ -1,19 +1,18 @@
 'use client';
 
 import React, {
-  type CSSProperties,
-  type ElementType,
-  type FocusEvent,
-  type MouseEvent,
-  type PointerEvent,
-  type ReactNode,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
+  type ElementType,
+  type FocusEvent as ReactFocusEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from 'react';
-import './PillNav.css';
 
 export interface PillNavItem {
   label: string;
@@ -32,7 +31,7 @@ export interface PillNavProps {
   onItemClick?: (
     item: PillNavItem,
     index: number,
-    event: MouseEvent<HTMLElement>
+    event: ReactMouseEvent<HTMLElement>
   ) => void;
   linkComponent?: ElementType;
   theme?: 'dark' | 'light';
@@ -56,7 +55,25 @@ export interface PillNavProps {
   style?: CSSProperties;
 }
 
-const THEMES: Record<'dark' | 'light', Record<string, string>> = {
+interface LinkProps {
+  className: string;
+  'aria-current'?: 'page';
+  'aria-label'?: string;
+  tabIndex?: number;
+  onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+}
+
+interface Engine {
+  enter: (index: number, event?: ReactPointerEvent) => void;
+  leave: () => void;
+  focus: (index: number, event?: ReactFocusEvent) => void;
+  blur: () => void;
+  press: (event?: ReactPointerEvent) => void;
+  release: () => void;
+  refresh: () => void;
+}
+
+const THEMES: Record<string, Record<string, string>> = {
   dark: {
     '--pn-surface': 'rgba(38, 35, 46, 0.66)',
     '--pn-solid': '#26232e',
@@ -99,7 +116,7 @@ const THEMES: Record<'dark' | 'light', Record<string, string>> = {
   },
 };
 
-const SIZES: Record<'sm' | 'md' | 'lg', Record<string, string>> = {
+const SIZES: Record<string, Record<string, string>> = {
   sm: {
     '--pn-h': '36px',
     '--pn-pad': '3px',
@@ -129,34 +146,57 @@ const SIZES: Record<'sm' | 'md' | 'lg', Record<string, string>> = {
   },
 };
 
-const ROOT = 'pill-nav';
-const SURFACE = 'pill-nav__surface';
-const RIM = 'pill-nav__rim';
-const ROOT_RIM = 'pill-nav__rim pill-nav__rim--root';
-const LOGO = 'pill-nav__logo';
-const LOGO_LINK = 'pill-nav__logo-link';
-const MARK = 'pill-nav__mark';
-const BAR = 'pill-nav__bar';
-const TRACK = 'pill-nav__track';
-const LIST = 'pill-nav__list';
-const SLOT = 'pill-nav__slot';
-const ITEM = 'pill-nav__item';
-const FACE = 'pill-nav__face';
-const FACE_ALT = 'pill-nav__face-alt';
-const FILL = 'pill-nav__fill';
-const GLIDE = 'pill-nav__glide';
-const INK = 'pill-nav__ink';
-const INK_ITEM = 'pill-nav__ink-item';
-const DOT = 'pill-nav__dot';
-const TOGGLE = 'pill-nav__toggle';
-const TOGGLE_BARE = 'pill-nav__toggle--bare';
-const BURGER = 'pill-nav__burger';
-const LINE_TOP = 'pill-nav__line pill-nav__line--top';
-const LINE_BOTTOM = 'pill-nav__line pill-nav__line--bottom';
-const PANEL = 'pill-nav__panel';
-const MENU = 'pill-nav__menu';
-const ROW = 'pill-nav__row';
-const MEASURE = 'pill-nav__measure';
+const ROOT =
+  'group/nav relative inline-flex max-w-full items-center gap-[var(--pn-gap)] text-[length:var(--pn-font)] leading-none [-webkit-tap-highlight-color:transparent] [--pn-roll:calc(var(--pn-inner)/2_+_0.7em)] data-[collapsed]:flex data-[collapsed]:w-full data-[collapsed]:justify-between data-[layout=joined]:gap-[2px] data-[layout=joined]:rounded-full data-[layout=joined]:p-[var(--pn-pad)] data-[items=pill]:[--pn-item-gap:3px] data-[panel]:[background:transparent] data-[panel]:[box-shadow:none] data-[panel]:[-webkit-backdrop-filter:none] data-[panel]:[backdrop-filter:none]';
+const SURFACE =
+  '[background:var(--pn-surface)] [box-shadow:var(--pn-shadow)] [-webkit-backdrop-filter:var(--pn-blur)] [backdrop-filter:var(--pn-blur)]';
+const RIM =
+  'pointer-events-none absolute inset-0 z-[4] rounded-[inherit] [box-shadow:inset_0_0_0_1px_var(--pn-edge),inset_0_1px_0_var(--pn-rim)]';
+const ROOT_RIM =
+  'pointer-events-none absolute inset-0 z-[4] rounded-[inherit] [box-shadow:inset_0_0_0_1px_var(--pn-edge),inset_0_1px_0_var(--pn-rim)] group-data-[panel]/nav:opacity-0';
+const LOGO =
+  'relative z-[2] inline-grid h-[var(--pn-h)] w-[var(--pn-h)] flex-none place-items-center rounded-full group-data-[layout=joined]/nav:h-[var(--pn-inner)] group-data-[layout=joined]/nav:w-[var(--pn-inner)]';
+const LOGO_LINK =
+  'absolute inset-0 grid place-items-center rounded-[inherit] text-[var(--pn-strong)] no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--pn-ring)]';
+const MARK =
+  'grid h-[var(--pn-mark)] w-[var(--pn-mark)] place-items-center [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-contain [&_svg]:block [&_svg]:h-full [&_svg]:w-full';
+const BAR =
+  'relative z-[1] box-border flex h-[var(--pn-h)] min-w-0 items-center rounded-full p-[var(--pn-pad)] group-data-[layout=joined]/nav:h-[var(--pn-inner)] group-data-[layout=joined]/nav:p-0';
+const TRACK = 'relative h-full';
+const LIST =
+  'm-0 flex h-full list-none items-stretch gap-[var(--pn-item-gap,2px)] p-0';
+const SLOT = 'group/slot flex';
+const ITEM =
+  'relative isolate inline-flex h-full cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-full border-0 px-[var(--pn-x)] [background:none] [font-family:inherit] [font-size:inherit] [line-height:inherit] font-medium tracking-[-0.005em] text-[var(--pn-text)] no-underline outline-none transition-[color] duration-[250ms] ease-[ease] group-data-[lit]/slot:text-[var(--pn-strong)] aria-[current=page]:text-[var(--pn-strong)] group-data-[items=pill]/nav:[background:var(--pn-tile)] group-data-[items=pill]/nav:[box-shadow:var(--pn-tile-rim)] group-data-[items=pill]/nav:text-[var(--pn-strong)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--pn-ring)] motion-reduce:transition-none';
+const FACE =
+  'inline-flex items-center gap-[0.45em] transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] [&_svg]:h-[1.15em] [&_svg]:w-[1.15em] [&_svg]:flex-none group-data-[on]/slot:-translate-y-[var(--pn-roll)] group-data-[on]/slot:duration-500 group-data-[hover]/slot:-translate-y-[var(--pn-roll)] group-data-[hover]/slot:duration-500 motion-reduce:transition-none';
+const FACE_ALT =
+  'absolute inset-0 inline-flex translate-y-[var(--pn-roll)] items-center justify-center gap-[0.45em] text-[var(--pn-pill-ink)] transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] [&_svg]:h-[1.15em] [&_svg]:w-[1.15em] [&_svg]:flex-none group-data-[on]/slot:translate-y-0 group-data-[on]/slot:duration-500 group-data-[hover]/slot:translate-y-0 group-data-[hover]/slot:duration-500 motion-reduce:transition-none';
+const FILL =
+  'pointer-events-none absolute left-1/2 top-full z-[-1] h-[var(--pn-fill,200%)] w-[var(--pn-fill,200%)] scale-0 rounded-full [background:var(--pn-pill)] [margin:calc(var(--pn-fill,200%)/-2)_0_0_calc(var(--pn-fill,200%)/-2)] transition-transform duration-[360ms] ease-[cubic-bezier(0.4,0,0.2,1)] group-data-[on]/slot:scale-100 group-data-[on]/slot:duration-[550ms] group-data-[on]/slot:ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[hover]/slot:scale-100 group-data-[hover]/slot:duration-[550ms] group-data-[hover]/slot:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+const GLIDE =
+  'pointer-events-none absolute inset-y-0 left-0 w-0 origin-center rounded-full opacity-0 [background:var(--pn-pill)] [box-shadow:var(--pn-pill-shadow)] will-change-[transform,width,opacity] group-data-[focus]/nav:[box-shadow:var(--pn-pill-shadow),0_0_0_2px_var(--pn-ring)]';
+const INK =
+  'pointer-events-none absolute inset-0 flex items-stretch gap-[var(--pn-item-gap,2px)] text-[var(--pn-pill-ink)] [clip-path:inset(0_100%_0_0)]';
+const INK_ITEM =
+  'inline-flex h-full items-center justify-center gap-[0.45em] whitespace-nowrap px-[var(--pn-x)] font-medium tracking-[-0.005em] [&_svg]:h-[1.15em] [&_svg]:w-[1.15em] [&_svg]:flex-none';
+const DOT =
+  'pointer-events-none absolute bottom-[calc((var(--pn-inner)_-_var(--pn-font))/4_-_2px)] left-0 -ml-[2px] h-[4px] w-[4px] rounded-full opacity-0 [background:var(--pn-dot)] transition-[background-color] duration-300 ease-[ease] will-change-[transform,opacity] group-data-[dot-lit]/nav:[background:var(--pn-pill-ink)]';
+const TOGGLE =
+  'relative z-[3] inline-grid h-[var(--pn-h)] w-[var(--pn-h)] flex-none cursor-pointer place-items-center rounded-full border-0 p-0 text-[var(--pn-strong)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--pn-ring)] group-data-[layout=joined]/nav:h-[var(--pn-inner)] group-data-[layout=joined]/nav:w-[var(--pn-inner)]';
+const TOGGLE_BARE = 'bg-transparent';
+const BURGER = 'relative h-[10px] w-[16px]';
+const LINE_TOP =
+  'absolute left-0 top-[1.5px] h-[1.5px] w-full rounded-[2px] bg-current transition-[top,rotate] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[open]/nav:top-[4.25px] group-data-[open]/nav:rotate-45 motion-reduce:transition-none';
+const LINE_BOTTOM =
+  'absolute left-0 top-[7px] h-[1.5px] w-full rounded-[2px] bg-current transition-[top,rotate] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[open]/nav:top-[4.25px] group-data-[open]/nav:-rotate-45 motion-reduce:transition-none';
+const PANEL =
+  'absolute inset-x-0 top-0 z-[1] box-border rounded-[24px] px-[6px] pb-[6px] pt-[calc(var(--pn-h)_+_10px)] group-data-[layout=joined]/nav:pt-[calc(var(--pn-h)_+_4px)]';
+const MENU = 'm-0 flex list-none flex-col gap-[2px] p-0';
+const ROW =
+  'box-border flex h-[calc(var(--pn-h)_+_2px)] w-full cursor-pointer items-center gap-[10px] rounded-[18px] border-0 px-[16px] text-left [background:none] [font-family:inherit] text-[length:calc(var(--pn-font)_+_1px)] leading-none font-medium text-[var(--pn-strong)] no-underline outline-none transition-[background-color] duration-200 ease-[ease] [&_svg]:h-[1.15em] [&_svg]:w-[1.15em] [&_svg]:flex-none hover:[background:var(--pn-row-hover)] aria-[current=page]:[background:var(--pn-pill)] aria-[current=page]:[box-shadow:var(--pn-pill-shadow)] aria-[current=page]:text-[var(--pn-pill-ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--pn-ring)] motion-reduce:transition-none';
+const MEASURE =
+  'pointer-events-none invisible absolute left-0 top-0 flex gap-[2px]';
 
 const DEFAULT_ITEMS: PillNavItem[] = [
   { label: 'Home', href: '#' },
@@ -170,7 +210,7 @@ const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-const contrastInk = (color?: string) => {
+const contrastInk = (color?: string): string | null => {
   const hex = String(color || '')
     .trim()
     .replace('#', '');
@@ -193,18 +233,8 @@ const contrastInk = (color?: string) => {
   return luminance > 0.36 ? '#121016' : '#ffffff';
 };
 
-const readVar = (element: HTMLElement, name: string) =>
+const readVar = (element: Element, name: string) =>
   parseFloat(getComputedStyle(element).getPropertyValue(name)) || 0;
-
-interface EngineHandle {
-  enter: (index: number, event?: PointerEvent<HTMLElement>) => void;
-  leave: () => void;
-  focus: (index: number, event?: FocusEvent<HTMLElement>) => void;
-  blur: () => void;
-  press: (event?: PointerEvent<HTMLElement>) => void;
-  release: () => void;
-  refresh: () => void;
-}
 
 const PillNav = ({
   logo,
@@ -214,7 +244,7 @@ const PillNav = ({
   activeHref,
   defaultActiveIndex = 0,
   onItemClick,
-  linkComponent: LinkComponent = 'a',
+  linkComponent: LinkComponentProp = 'a',
   theme = 'dark',
   layout = 'split',
   size = 'md',
@@ -235,21 +265,24 @@ const PillNav = ({
   className = '',
   style,
 }: PillNavProps) => {
+  const LinkComponent = LinkComponentProp as unknown as React.FC<
+    Record<string, unknown>
+  >;
   const panelId = useId();
-  const rootRef = useRef<HTMLElement | null>(null);
-  const barRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const glideRef = useRef<HTMLSpanElement | null>(null);
-  const inkRef = useRef<HTMLDivElement | null>(null);
-  const dotRef = useRef<HTMLSpanElement | null>(null);
-  const logoRef = useRef<HTMLSpanElement | null>(null);
-  const markRef = useRef<HTMLSpanElement | null>(null);
-  const toggleRef = useRef<HTMLButtonElement | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const measureRef = useRef<HTMLDivElement | null>(null);
-  const measureListRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const inkRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const logoRef = useRef<HTMLSpanElement>(null);
+  const markRef = useRef<HTMLSpanElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const measureListRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const engineRef = useRef<EngineHandle | null>(null);
+  const engineRef = useRef<Engine | null>(null);
   const introRef = useRef(intro);
   const slideRef = useRef(false);
   const pendingRef = useRef<boolean | null>(null);
@@ -549,7 +582,7 @@ const PillNav = ({
       }
     };
 
-    const engine: EngineHandle = {
+    const engine: Engine = {
       enter: (index, event) => {
         if (event?.pointerType === 'touch') return;
         state.hover = index;
@@ -638,7 +671,7 @@ const PillNav = ({
 
   useEffect(() => {
     engineRef.current?.refresh();
-  });
+  }, [items, size, layout, itemStyle, hoverEffect, indicator, activeIndex, collapsed]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -812,7 +845,7 @@ const PillNav = ({
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = (event: globalThis.PointerEvent) => {
+    const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (target instanceof Node && rootRef.current?.contains(target)) return;
       setOpen(false);
@@ -830,7 +863,7 @@ const PillNav = ({
     };
   }, [open]);
 
-  const spin = (event: PointerEvent<HTMLElement>) => {
+  const spin = (event: ReactPointerEvent) => {
     const mark = markRef.current;
     if (!mark || event.pointerType === 'touch' || mark.getAnimations().length)
       return;
@@ -847,7 +880,7 @@ const PillNav = ({
   const choose = (
     item: PillNavItem,
     index: number,
-    event: MouseEvent<HTMLElement>
+    event: ReactMouseEvent<HTMLElement>
   ) => {
     onItemClick?.(item, index, event);
     if (!controlled) setSelected(index);
@@ -860,11 +893,7 @@ const PillNav = ({
     onMenuToggle?.(next);
   };
 
-  const renderLink = (
-    item: PillNavItem,
-    props: Record<string, unknown>,
-    children: ReactNode
-  ) => {
+  const link = (item: PillNavItem, props: LinkProps, children: ReactNode) => {
     if (!item.href) {
       return (
         <button type="button" {...props}>
@@ -897,7 +926,7 @@ const PillNav = ({
       data-collapsed={collapsed ? '' : undefined}
       data-open={open ? '' : undefined}
       data-panel={panelShown ? '' : undefined}
-      style={{ ...(vars as CSSProperties), ...style }}
+      style={{ ...vars, ...style } as CSSProperties}
       aria-label={ariaLabel}
     >
       {logo && (
@@ -954,14 +983,13 @@ const PillNav = ({
                   onFocus={(event) => engineRef.current?.focus(index, event)}
                   onBlur={() => engineRef.current?.blur()}
                 >
-                  {renderLink(
+                  {link(
                     item,
                     {
                       className: ITEM,
                       'aria-current': index === activeIndex ? 'page' : undefined,
                       'aria-label': item.ariaLabel,
-                      onClick: (event: MouseEvent<HTMLElement>) =>
-                        choose(item, index, event),
+                      onClick: (event) => choose(item, index, event),
                     },
                     <>
                       {fill && <span className={FILL} aria-hidden="true" />}
@@ -1017,13 +1045,13 @@ const PillNav = ({
           <ul className={MENU}>
             {items.map((item, index) => (
               <li key={`${item.label}-${index}`}>
-                {renderLink(
+                {link(
                   item,
                   {
                     className: ROW,
                     'aria-current': index === activeIndex ? 'page' : undefined,
                     tabIndex: open ? undefined : -1,
-                    onClick: (event: MouseEvent<HTMLElement>) => {
+                    onClick: (event) => {
                       choose(item, index, event);
                       setOpen(false);
                       onMenuToggle?.(false);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SignInButton, UserButton, useAuth } from '@clerk/nextjs';
 import { Menu, X } from 'lucide-react';
 import PillNav from '@/components/PillNav';
@@ -23,6 +23,11 @@ const BASE_LINKS = [
 const CAPSULE_CLASS =
   'pointer-events-auto rounded-full bg-[#0C0E0D]/90 backdrop-blur-xl border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)]';
 
+const PILL_NAV_STYLE = {
+  '--pn-tile': '#060706',
+  '--pn-tile-rim': 'inset 0 0 0 1px rgba(242, 242, 238, 0.08)',
+} as React.CSSProperties;
+
 export default function Navbar({
   hasHistory,
   onResetToHome,
@@ -40,9 +45,15 @@ export default function Navbar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
-  const navLinks = hasHistory
-    ? [...BASE_LINKS, { label: 'History', id: 'history-section' }]
-    : BASE_LINKS;
+  const navLinks = useMemo(
+    () => (hasHistory ? [...BASE_LINKS, { label: 'History', id: 'history-section' }] : BASE_LINKS),
+    [hasHistory]
+  );
+
+  const pillItems = useMemo(
+    () => navLinks.map((link) => ({ label: link.label })),
+    [navLinks]
+  );
 
   const handleLinkClick = (sectionId: string) => {
     setMobileOpen(false);
@@ -70,28 +81,23 @@ export default function Navbar({
         <div className="hidden md:flex items-center md:justify-self-center pointer-events-auto">
           <PillNav
             ariaLabel="Primary"
-            items={navLinks.map((link) => ({ label: link.label }))}
+            items={pillItems}
             onItemClick={(_, index) => {
               const target = navLinks[index];
               if (target) handleLinkClick(target.id);
             }}
             layout="split"
             size="sm"
-            surface="glass"
+            surface="solid"
             itemStyle="pill"
             hoverEffect="fill"
             indicator="dot"
             collapse="never"
-            barColor="rgba(12, 14, 13, 0.9)"
+            barColor="#0C0E0D"
             textColor="#d4d7d0"
             highlightColor="#D8C78E"
             highlightTextColor="#060706"
-            style={
-              {
-                '--pn-tile': '#060706',
-                '--pn-tile-rim': 'inset 0 0 0 1px rgba(242, 242, 238, 0.08)',
-              } as React.CSSProperties
-            }
+            style={PILL_NAV_STYLE}
           />
         </div>
 
