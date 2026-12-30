@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Check, Loader2 } from 'lucide-react';
+import { AiLoader } from '@/components/ui/ai-loader';
 
 interface LoadingSkeletonProps {
   startupName: string;
@@ -38,9 +39,9 @@ export default function LoadingSkeleton({ startupName }: LoadingSkeletonProps) {
 
   return (
     <div className="w-full max-w-md mx-auto py-16 md:py-24 space-y-8 relative z-20">
-      <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/10 bg-[#0C0E0D] mb-2">
-          <Loader2 className="w-4 h-4 text-[#D8C78E] animate-spin" />
+      <div className="text-center space-y-3">
+        <div className="flex justify-center mb-4">
+          <AiLoader size={148} text="Evaluating" />
         </div>
         <h2 className="text-xl md:text-2xl font-semibold font-display tracking-tight text-[#F2F2EE]">
           Evaluating {startupName}
