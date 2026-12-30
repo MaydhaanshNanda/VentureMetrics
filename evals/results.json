@@ -1,14 +1,14 @@
 {
   "summary": {
-    "executedAt": "2026-12-30T08:21:26.868Z",
-    "totalCases": 5,
-    "succeeded": 1,
-    "claimVerificationAccuracyPct": 100,
-    "citationFaithfulnessPct": 0,
-    "scoreDeterminismVariance": 8,
-    "p50LatencyMs": 22074,
-    "p95LatencyMs": 22074,
-    "avgEstimatedCostUsd": 0.000819
+    "executedAt": "2026-12-30T10:40:51.605Z",
+    "totalCases": 10,
+    "succeeded": 9,
+    "claimVerificationAccuracyPct": 72.6,
+    "citationFaithfulnessPct": 100,
+    "scoreDeterminismVariance": 0.25,
+    "p50LatencyMs": 22952,
+    "p95LatencyMs": 103726,
+    "avgEstimatedCostUsd": 0.001403
   },
   "results": [
     {
@@ -19,15 +19,66 @@
         "Supported",
         "Partially Supported"
       ],
-      "observedVerdicts": [],
-      "accuracyHit": 0,
-      "citationFaithful": 0,
-      "nonUnsupportedClaims": 0,
-      "totalLatencyMs": 0,
-      "estimatedCostUsd": 0,
-      "overallScore": 0,
-      "sourcesRetrievedCount": 0,
-      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+      "observedVerdicts": [
+        "Supported",
+        "Supported",
+        "Supported",
+        "Supported",
+        "Supported"
+      ],
+      "accuracyHit": 1,
+      "citationFaithful": 5,
+      "nonUnsupportedClaims": 5,
+      "totalLatencyMs": 103726,
+      "estimatedCostUsd": 0.001365,
+      "overallScore": 93,
+      "sourcesRetrievedCount": 15
+    },
+    {
+      "id": "false-01",
+      "group": "exaggerated_false",
+      "startupName": "PayZero",
+      "expectedVerdicts": [
+        "Contradicted",
+        "Unsupported"
+      ],
+      "observedVerdicts": [
+        "Contradicted",
+        "Contradicted",
+        "Contradicted",
+        "Contradicted",
+        "Supported"
+      ],
+      "accuracyHit": 0.8,
+      "citationFaithful": 5,
+      "nonUnsupportedClaims": 5,
+      "totalLatencyMs": 6732,
+      "estimatedCostUsd": 0.001383,
+      "overallScore": 58,
+      "sourcesRetrievedCount": 15
+    },
+    {
+      "id": "vague-01",
+      "group": "vague_unverifiable",
+      "startupName": "NovaSphere",
+      "expectedVerdicts": [
+        "Unsupported",
+        "Partially Supported"
+      ],
+      "observedVerdicts": [
+        "Supported",
+        "Supported",
+        "Supported",
+        "Partially Supported",
+        "Supported"
+      ],
+      "accuracyHit": 0.2,
+      "citationFaithful": 5,
+      "nonUnsupportedClaims": 5,
+      "totalLatencyMs": 31660,
+      "estimatedCostUsd": 0.001441,
+      "overallScore": 91,
+      "sourcesRetrievedCount": 15
     },
     {
       "id": "real-02",
@@ -37,15 +88,67 @@
         "Supported",
         "Partially Supported"
       ],
-      "observedVerdicts": [],
-      "accuracyHit": 0,
-      "citationFaithful": 0,
-      "nonUnsupportedClaims": 0,
-      "totalLatencyMs": 0,
-      "estimatedCostUsd": 0,
-      "overallScore": 0,
-      "sourcesRetrievedCount": 0,
-      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+      "observedVerdicts": [
+        "Supported",
+        "Supported",
+        "Supported",
+        "Unsupported",
+        "Supported",
+        "Supported"
+      ],
+      "accuracyHit": 0.8333333333333334,
+      "citationFaithful": 5,
+      "nonUnsupportedClaims": 5,
+      "totalLatencyMs": 79332,
+      "estimatedCostUsd": 0.00151,
+      "overallScore": 88,
+      "sourcesRetrievedCount": 18
+    },
+    {
+      "id": "false-02",
+      "group": "exaggerated_false",
+      "startupName": "SkyMailX",
+      "expectedVerdicts": [
+        "Contradicted",
+        "Unsupported"
+      ],
+      "observedVerdicts": [
+        "Contradicted",
+        "Contradicted",
+        "Contradicted",
+        "Contradicted",
+        "Unsupported"
+      ],
+      "accuracyHit": 1,
+      "citationFaithful": 4,
+      "nonUnsupportedClaims": 4,
+      "totalLatencyMs": 6821,
+      "estimatedCostUsd": 0.00135,
+      "overallScore": 51,
+      "sourcesRetrievedCount": 15
+    },
+    {
+      "id": "vague-02",
+      "group": "vague_unverifiable",
+      "startupName": "ApexPulse",
+      "expectedVerdicts": [
+        "Unsupported",
+        "Partially Supported"
+      ],
+      "observedVerdicts": [
+        "Unsupported",
+        "Partially Supported",
+        "Supported",
+        "Unsupported",
+        "Unsupported"
+      ],
+      "accuracyHit": 0.8,
+      "citationFaithful": 2,
+      "nonUnsupportedClaims": 2,
+      "totalLatencyMs": 58666,
+      "estimatedCostUsd": 0.001287,
+      "overallScore": 75,
+      "sourcesRetrievedCount": 15
     },
     {
       "id": "real-03",
@@ -63,7 +166,54 @@
       "estimatedCostUsd": 0,
       "overallScore": 0,
       "sourcesRetrievedCount": 0,
-      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+      "error": "{\"error\":{\"code\":404,\"message\":\"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\"status\":\"NOT_FOUND\"}}"
+    },
+    {
+      "id": "false-03",
+      "group": "exaggerated_false",
+      "startupName": "NoCodeGiant",
+      "expectedVerdicts": [
+        "Contradicted",
+        "Unsupported"
+      ],
+      "observedVerdicts": [
+        "Contradicted",
+        "Contradicted",
+        "Supported",
+        "Supported",
+        "Supported"
+      ],
+      "accuracyHit": 0.4,
+      "citationFaithful": 5,
+      "nonUnsupportedClaims": 5,
+      "totalLatencyMs": 7434,
+      "estimatedCostUsd": 0.001424,
+      "overallScore": 79,
+      "sourcesRetrievedCount": 15
+    },
+    {
+      "id": "vague-03",
+      "group": "vague_unverifiable",
+      "startupName": "QuantumVibe",
+      "expectedVerdicts": [
+        "Unsupported",
+        "Partially Supported"
+      ],
+      "observedVerdicts": [
+        "Supported",
+        "Unsupported",
+        "Supported",
+        "Unsupported",
+        "Partially Supported",
+        "Supported"
+      ],
+      "accuracyHit": 0.5,
+      "citationFaithful": 4,
+      "nonUnsupportedClaims": 4,
+      "totalLatencyMs": 22952,
+      "estimatedCostUsd": 0.001488,
+      "overallScore": 83,
+      "sourcesRetrievedCount": 18
     },
     {
       "id": "real-04",
@@ -74,37 +224,19 @@
         "Partially Supported"
       ],
       "observedVerdicts": [
-        "Partially Supported",
-        "Partially Supported",
-        "Partially Supported",
-        "Partially Supported",
-        "Partially Supported"
+        "Supported",
+        "Supported",
+        "Supported",
+        "Supported",
+        "Supported"
       ],
       "accuracyHit": 1,
-      "citationFaithful": 0,
+      "citationFaithful": 5,
       "nonUnsupportedClaims": 5,
-      "totalLatencyMs": 22074,
-      "estimatedCostUsd": 0.000819,
-      "overallScore": 71,
-      "sourcesRetrievedCount": 0
-    },
-    {
-      "id": "real-05",
-      "group": "accurate_real",
-      "startupName": "Shopify",
-      "expectedVerdicts": [
-        "Supported",
-        "Partially Supported"
-      ],
-      "observedVerdicts": [],
-      "accuracyHit": 0,
-      "citationFaithful": 0,
-      "nonUnsupportedClaims": 0,
-      "totalLatencyMs": 0,
-      "estimatedCostUsd": 0,
-      "overallScore": 0,
-      "sourcesRetrievedCount": 0,
-      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+      "totalLatencyMs": 6762,
+      "estimatedCostUsd": 0.001375,
+      "overallScore": 95,
+      "sourcesRetrievedCount": 15
     }
   ]
 }
