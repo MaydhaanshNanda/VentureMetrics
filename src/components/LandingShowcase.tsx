@@ -123,7 +123,7 @@ export default function LandingShowcase() {
           </p>
         </div>
 
-        <div className="lg:col-span-7 divide-y divide-white/10 border-t border-white/10">
+        <div className="lg:col-span-7">
           {PIPELINE_STAGES.map((stage) => (
             <article key={stage.id} className="py-10 md:py-12 space-y-5">
               <div className="flex items-baseline gap-6">
