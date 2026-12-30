@@ -14,6 +14,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import MagicBento from '@/components/MagicBento';
 
 interface ParameterCardProps {
   title: string;
@@ -29,7 +30,6 @@ function ParameterCard({
   breakdown = [],
 }: ParameterCardProps) {
   return (
-    <div className="rounded-2xl bg-[#0C0E0D] border border-white/8 p-6 flex flex-col justify-between gap-4">
       <div className="space-y-4">
         <div className="flex justify-between items-baseline">
           <h3 className="text-sm font-medium text-[#A8ABA4] font-display">
@@ -84,7 +84,6 @@ function ParameterCard({
           {analysis}
         </p>
       </div>
-    </div>
   );
 }
 
@@ -368,80 +367,107 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
       </div>
 
       {/* Main Scoring Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="rounded-2xl bg-[#0C0E0D] border border-white/8 p-6 flex flex-col items-center justify-center text-center">
-          <h3 className="text-sm font-medium text-[#A8ABA4] font-display mb-4">
-            Overall score
-          </h3>
+      <MagicBento
+        columns={3}
+        rowHeight={260}
+        flexibleHeight
+        gap={20}
+        radius={16}
+        glowColor="#D8C78E"
+        textAutoHide={false}
+        enableBorderGlow={true}
+        enableSpotlight={true}
+        spotlightRadius={320}
+        clickEffect={true}
+        intro={true}
+        items={[
+          {
+            id: 'overall-score',
+            content: (
+              <div className="flex flex-col items-center justify-center text-center h-full">
+                <h3 className="text-sm font-medium text-[#A8ABA4] font-display mb-4">
+                  Overall score
+                </h3>
 
-          <div className="relative w-36 h-36 flex items-center justify-center">
-            <svg className="w-full h-full transform -rotate-90">
-              <circle
-                cx="72"
-                cy="72"
-                r="45"
-                stroke="rgba(242,242,238,0.08)"
-                strokeWidth="7"
-                fill="transparent"
-              />
-              <circle
-                cx="72"
-                cy="72"
-                r="45"
-                className="score-ring"
-                stroke="#D8C78E"
-                strokeWidth="7"
-                strokeDasharray="283"
-                strokeDashoffset={dashOffset}
-                strokeLinecap="round"
-                fill="transparent"
-              />
-            </svg>
-            <div className="absolute flex flex-col items-center justify-center">
-              <span className="text-4xl font-semibold font-display leading-none text-[#F2F2EE] tabular-nums">
-                {result.overallScore}
-              </span>
-              <span className="text-[11px] text-[#72766F] font-mono mt-1 tabular-nums">
-                / 100
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-4 px-3 py-1 rounded border border-white/10 bg-white/[0.03] text-xs font-medium text-[#F2F2EE]">
-            {getScoreText(result.overallScore)}
-          </div>
-
-          {overallBreakdown.length > 0 && (
-            <div className="w-full mt-5 pt-4 border-t border-white/6 space-y-2 text-left">
-              {overallBreakdown.map((item) => (
-                <div
-                  key={item.key}
-                  className="flex items-center justify-between text-xs"
-                >
-                  <span className="text-[#A8ABA4]">{item.label}</span>
-                  <span className="font-mono tabular-nums text-[#F2F2EE]">
-                    {item.points}/{item.maxPoints}
-                  </span>
+                <div className="relative w-36 h-36 flex items-center justify-center">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle
+                      cx="72"
+                      cy="72"
+                      r="45"
+                      stroke="rgba(242,242,238,0.08)"
+                      strokeWidth="7"
+                      fill="transparent"
+                    />
+                    <circle
+                      cx="72"
+                      cy="72"
+                      r="45"
+                      className="score-ring"
+                      stroke="#D8C78E"
+                      strokeWidth="7"
+                      strokeDasharray="283"
+                      strokeDashoffset={dashOffset}
+                      strokeLinecap="round"
+                      fill="transparent"
+                    />
+                  </svg>
+                  <div className="absolute flex flex-col items-center justify-center">
+                    <span className="text-4xl font-semibold font-display leading-none text-[#F2F2EE] tabular-nums">
+                      {result.overallScore}
+                    </span>
+                    <span className="text-[11px] text-[#72766F] font-mono mt-1 tabular-nums">
+                      / 100
+                    </span>
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
 
-        <ParameterCard
-          title="Market potential"
-          score={result.marketPotentialScore}
-          analysis={result.marketPotentialAnalysis}
-          breakdown={marketBreakdown}
-        />
+                <div className="mt-4 px-3 py-1 rounded border border-white/10 bg-white/[0.03] text-xs font-medium text-[#F2F2EE]">
+                  {getScoreText(result.overallScore)}
+                </div>
 
-        <ParameterCard
-          title="Scalability"
-          score={result.scalabilityScore}
-          analysis={result.scalabilityAnalysis}
-          breakdown={scalabilityBreakdown}
-        />
-      </div>
+                {overallBreakdown.length > 0 && (
+                  <div className="w-full mt-5 pt-4 border-t border-white/6 space-y-2 text-left">
+                    {overallBreakdown.map((item) => (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between text-xs"
+                      >
+                        <span className="text-[#A8ABA4]">{item.label}</span>
+                        <span className="font-mono tabular-nums text-[#F2F2EE]">
+                          {item.points}/{item.maxPoints}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ),
+          },
+          {
+            id: 'market-potential',
+            content: (
+              <ParameterCard
+                title="Market potential"
+                score={result.marketPotentialScore}
+                analysis={result.marketPotentialAnalysis}
+                breakdown={marketBreakdown}
+              />
+            ),
+          },
+          {
+            id: 'scalability',
+            content: (
+              <ParameterCard
+                title="Scalability"
+                score={result.scalabilityScore}
+                analysis={result.scalabilityAnalysis}
+                breakdown={scalabilityBreakdown}
+              />
+            ),
+          },
+        ]}
+      />
 
       {/* Claim Verification Ledger */}
       {result.claims && result.claims.length > 0 && (
@@ -517,69 +543,104 @@ ${result.competitors.map((c) => `- **${c.name}**\n  *Differentiation:* ${c.diffe
         <h2 className="text-lg font-semibold font-display text-[#F2F2EE]">
           Revenue models
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {result.revenueModels.map((item, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl bg-[#0C0E0D] border border-white/8 p-5 space-y-2.5"
-            >
-              <div className="flex justify-between items-start gap-2">
-                <h4 className="font-medium text-[#F2F2EE] font-display text-sm leading-snug">
-                  {item.model}
-                </h4>
-                {getViabilityBadge(item.viability)}
+        <MagicBento
+          columns={3}
+          rowHeight={150}
+          flexibleHeight
+          gap={16}
+          radius={16}
+          glowColor="#D8C78E"
+          textAutoHide={false}
+          enableBorderGlow={true}
+          enableSpotlight={true}
+          spotlightRadius={280}
+          clickEffect={true}
+          intro={true}
+          items={result.revenueModels.map((item, idx) => ({
+            id: `revenue-${idx}`,
+            content: (
+              <div className="space-y-2.5">
+                <div className="flex justify-between items-start gap-2">
+                  <h4 className="font-medium text-[#F2F2EE] font-display text-sm leading-snug">
+                    {item.model}
+                  </h4>
+                  {getViabilityBadge(item.viability)}
+                </div>
+                <p className="text-sm text-[#A8ABA4] font-sans leading-relaxed">
+                  {item.description}
+                </p>
               </div>
-              <p className="text-sm text-[#A8ABA4] font-sans leading-relaxed">
-                {item.description}
-              </p>
-            </div>
-          ))}
-        </div>
+            ),
+          }))}
+        />
       </div>
 
       {/* Risks & Competitors */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl bg-[#0C0E0D] border border-white/8 p-6 space-y-4">
-          <h2 className="text-lg font-semibold font-display text-[#F2F2EE]">
-            Risks and mitigations
-          </h2>
-          <div className="divide-y divide-white/6">
-            {result.majorRisks.map((item, idx) => (
-              <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-2">
-                <div className="flex items-start justify-between gap-3">
-                  <h4 className="text-sm font-medium text-[#F2F2EE] font-display leading-snug">
-                    {item.risk}
-                  </h4>
-                  {getImpactBadge(item.impact)}
+      <MagicBento
+        columns={2}
+        rowHeight={220}
+        flexibleHeight
+        gap={20}
+        radius={16}
+        glowColor="#D8C78E"
+        textAutoHide={false}
+        enableBorderGlow={true}
+        enableSpotlight={true}
+        spotlightRadius={340}
+        clickEffect={true}
+        intro={true}
+        items={[
+          {
+            id: 'risks',
+            content: (
+              <div className="space-y-4">
+                <h2 className="text-lg font-semibold font-display text-[#F2F2EE]">
+                  Risks and mitigations
+                </h2>
+                <div className="divide-y divide-white/6">
+                  {result.majorRisks.map((item, idx) => (
+                    <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <h4 className="text-sm font-medium text-[#F2F2EE] font-display leading-snug">
+                          {item.risk}
+                        </h4>
+                        {getImpactBadge(item.impact)}
+                      </div>
+                      <p className="text-sm font-sans text-[#A8ABA4] leading-relaxed">
+                        <span className="text-[#F2F2EE] font-medium">Mitigation: </span>
+                        {item.mitigation}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-                <p className="text-sm font-sans text-[#A8ABA4] leading-relaxed">
-                  <span className="text-[#F2F2EE] font-medium">Mitigation: </span>
-                  {item.mitigation}
-                </p>
               </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-[#0C0E0D] border border-white/8 p-6 space-y-4">
-          <h2 className="text-lg font-semibold font-display text-[#F2F2EE]">
-            Competitors and moat
-          </h2>
-          <div className="divide-y divide-white/6">
-            {result.competitors.map((item, idx) => (
-              <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-2">
-                <h4 className="text-sm font-medium text-[#F2F2EE] font-display">
-                  {item.name}
-                </h4>
-                <p className="text-sm font-sans text-[#A8ABA4] leading-relaxed">
-                  <span className="text-[#F2F2EE] font-medium">Differentiation: </span>
-                  {item.differentiation}
-                </p>
+            ),
+          },
+          {
+            id: 'competitors',
+            content: (
+              <div className="space-y-4">
+                <h2 className="text-lg font-semibold font-display text-[#F2F2EE]">
+                  Competitors and moat
+                </h2>
+                <div className="divide-y divide-white/6">
+                  {result.competitors.map((item, idx) => (
+                    <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-2">
+                      <h4 className="text-sm font-medium text-[#F2F2EE] font-display">
+                        {item.name}
+                      </h4>
+                      <p className="text-sm font-sans text-[#A8ABA4] leading-relaxed">
+                        <span className="text-[#F2F2EE] font-medium">Differentiation: </span>
+                        {item.differentiation}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }
