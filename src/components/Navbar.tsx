@@ -50,7 +50,7 @@ export default function Navbar({
   };
 
   return (
-    <header className="fixed top-4 inset-x-0 z-40 px-4 md:px-6 pointer-events-none">
+    <header className="fixed top-8 inset-x-0 z-40 px-4 md:px-6 pointer-events-none">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
         {/* Left Capsule: Wordmark */}
         <div className={`${CAPSULE_CLASS} px-4 py-2 flex items-center`}>
