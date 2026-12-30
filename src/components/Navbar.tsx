@@ -63,7 +63,6 @@ export default function Navbar({
   return (
     <header className="fixed top-8 inset-x-0 z-40 px-4 md:px-6 pointer-events-none">
       <div className="w-full flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-3">
-        {/* Left Capsule: Wordmark */}
         <div className={`${CAPSULE_CLASS} h-9 px-4 flex items-center md:justify-self-start`}>
           <button
             type="button"
@@ -77,7 +76,6 @@ export default function Navbar({
           </button>
         </div>
 
-        {/* Center Capsule: Desktop Navigation with PillNav */}
         <div className="hidden md:flex items-center md:justify-self-center pointer-events-auto">
           <PillNav
             ariaLabel="Primary"
@@ -101,7 +99,6 @@ export default function Navbar({
           />
         </div>
 
-        {/* Right Capsule: Actions & Mobile Trigger */}
         <div className={`${CAPSULE_CLASS} h-9 px-1 flex items-center gap-1.5 md:justify-self-end`}>
           <div className="hidden md:flex items-center gap-1.5">
             <a
@@ -158,7 +155,6 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
