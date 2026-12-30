@@ -15,7 +15,7 @@ import { evaluateStartupAction, getPitchHashAction } from './actions';
 import { validateStartupInput } from '@/lib/pipeline/validateInput';
 import { EvaluationResult } from '@/types';
 import { useAuth, useUser } from "@clerk/nextjs";
-import { useConvex, useMutation, useQuery } from "convex/react";
+import { useConvex, useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import {
@@ -33,12 +33,13 @@ export default function Home() {
   const { user } = useUser();
 
   // Convex hooks (server-verified Clerk JWT identity)
+  const { isAuthenticated: isConvexAuthenticated } = useConvexAuth();
   const convex = useConvex();
   const upsertUser = useMutation(api.users.upsertUser);
   const saveEvaluation = useMutation(api.evaluations.saveEvaluation);
   const convexEvaluations = useQuery(
     api.evaluations.getMyEvaluations,
-    isSignedIn ? {} : "skip"
+    isConvexAuthenticated ? {} : "skip"
   );
   const [step, setStep] = useState<'input' | 'loading' | 'result'>('input');
   const [startupName, setStartupName] = useState('');
@@ -62,15 +63,17 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Sync Clerk user to Convex on sign-in
+  // Sync Clerk user to Convex only once Convex has verified the JWT
   useEffect(() => {
-    if (!isSignedIn || !clerkId || !user) return;
+    if (!isConvexAuthenticated || !isSignedIn || !clerkId || !user) return;
     upsertUser({
       email: user.emailAddresses[0]?.emailAddress ?? "",
       name: user.fullName ?? undefined,
       imageUrl: user.imageUrl ?? undefined,
-    }).catch(console.error);
-  }, [isSignedIn, clerkId, user, upsertUser]);
+    }).catch((err) => {
+      console.warn('Convex user sync skipped:', err);
+    });
+  }, [isConvexAuthenticated, isSignedIn, clerkId, user, upsertUser]);
 
   // Use Convex evaluations when signed in, localStorage otherwise
   const history: EvaluationResult[] = isSignedIn && convexEvaluations
@@ -213,8 +216,8 @@ export default function Home() {
         const evaluationData = response.data;
         setResult(evaluationData);
 
-        if (isSignedIn && clerkId) {
-          // Save to Convex for authenticated users
+        if (isConvexAuthenticated && isSignedIn && clerkId) {
+          // Save to Convex for authenticated users once JWT is verified
           try {
             await withTimeout(
               saveEvaluation({
@@ -238,7 +241,7 @@ export default function Home() {
               'Saving evaluation'
             );
           } catch (convexErr) {
-            console.error('Failed to save to Convex:', convexErr);
+            console.warn('Failed to save to Convex:', convexErr);
           }
         } else {
           // Fall back to localStorage for anonymous users
