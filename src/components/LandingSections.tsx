@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ChevronDown, XCircle } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 
 const REVEAL_VIEWPORT = { once: true, amount: 0.15 } as const;
 
@@ -123,123 +123,6 @@ export function EngineFlowSection() {
             )}
           </div>
         ))}
-      </div>
-    </motion.section>
-  );
-}
-
-export function RealVsHypeSection() {
-  const reduced = useReducedMotion();
-
-  return (
-    <motion.section
-      aria-labelledby="real-vs-hype-heading"
-      initial={reduced ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={REVEAL_VIEWPORT}
-      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className="space-y-10"
-    >
-      <div className="space-y-2.5 max-w-2xl">
-        <h2
-          id="real-vs-hype-heading"
-          className="text-3xl md:text-4xl font-bold font-display text-white tracking-tight"
-        >
-          Separates real traction from pitch hype.
-        </h2>
-        <p className="text-sm text-slate-400 font-sans">
-          Actual outputs from our 10-case benchmark suite (
-          <code className="font-mono text-xs text-slate-300">evals/results.json</code>
-          ).
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Left Card — Real Pitch (Figma) */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-7 space-y-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400/90 block">
-                Real Pitch
-              </span>
-              <h3 className="text-xl font-bold font-display text-white">Figma</h3>
-            </div>
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-              95 / 100
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-300 border-y border-white/10 py-3">
-            <span className="text-emerald-300">5 / 5 Claims Supported</span>
-            <span className="text-slate-600">·</span>
-            <span className="text-slate-400">15 live sources verified</span>
-          </div>
-
-          <div className="space-y-3">
-            <div className="rounded-xl border border-white/5 bg-black/30 p-3.5 flex items-start justify-between gap-3">
-              <p className="text-xs text-slate-300 leading-relaxed font-sans">
-                Collaborative browser-based UI design platform competing with Adobe XD and Sketch.
-              </p>
-              <span className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                <CheckCircle2 className="w-3 h-3" />
-                Supported
-              </span>
-            </div>
-            <div className="rounded-xl border border-white/5 bg-black/30 p-3.5 flex items-start justify-between gap-3">
-              <p className="text-xs text-slate-300 leading-relaxed font-sans">
-                Generates revenue through tiered per-editor SaaS subscriptions.
-              </p>
-              <span className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                <CheckCircle2 className="w-3 h-3" />
-                Supported
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Card — Exaggerated Pitch (SkyMailX) */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-7 space-y-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-rose-400/90 block">
-                Exaggerated Pitch
-              </span>
-              <h3 className="text-xl font-bold font-display text-white">SkyMailX</h3>
-            </div>
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/10 text-rose-300 border border-rose-500/30">
-              51 / 100
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-300 border-y border-white/10 py-3">
-            <span className="text-rose-300">4 / 5 Claims Contradicted</span>
-            <span className="text-slate-600">·</span>
-            <span className="text-amber-300">1 Unsupported</span>
-            <span className="text-slate-600">·</span>
-            <span className="text-slate-400">15 live sources verified</span>
-          </div>
-
-          <div className="space-y-3">
-            <div className="rounded-xl border border-white/5 bg-black/30 p-3.5 flex items-start justify-between gap-3">
-              <p className="text-xs text-slate-300 leading-relaxed font-sans">
-                SkyMailX invented email in 2024.
-              </p>
-              <span className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-mono bg-rose-500/10 text-rose-300 border border-rose-500/25">
-                <XCircle className="w-3 h-3" />
-                Contradicted
-              </span>
-            </div>
-            <div className="rounded-xl border border-white/5 bg-black/30 p-3.5 flex items-start justify-between gap-3">
-              <p className="text-xs text-slate-300 leading-relaxed font-sans">
-                Controls 95% of corporate email traffic worldwide, replacing Google Workspace &amp; Microsoft 365.
-              </p>
-              <span className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-mono bg-rose-500/10 text-rose-300 border border-rose-500/25">
-                <XCircle className="w-3 h-3" />
-                Contradicted
-              </span>
-            </div>
-          </div>
-        </div>
       </div>
     </motion.section>
   );

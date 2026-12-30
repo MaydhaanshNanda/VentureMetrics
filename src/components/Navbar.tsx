@@ -86,6 +86,12 @@ export default function Navbar({
             textColor="#e2e8f0"
             highlightColor="#D8C78E"
             highlightTextColor="#050507"
+            style={
+              {
+                '--pn-tile': '#050507',
+                '--pn-tile-rim': 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
+              } as React.CSSProperties
+            }
           />
         </div>
 

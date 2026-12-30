@@ -5,13 +5,11 @@ import FormInput from '@/components/FormInput';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import Dashboard from '@/components/Dashboard';
 import HistoryList from '@/components/HistoryList';
-import GlassCard from '@/components/GlassCard';
 import IntroLoader from '@/components/IntroLoader';
 import HeroTransitionShowcase from '@/components/HeroTransitionShowcase';
 import Navbar from '@/components/Navbar';
 import {
   EngineFlowSection,
-  RealVsHypeSection,
   BenchmarkStripSection,
   MethodologyFaqSection,
 } from '@/components/LandingSections';
@@ -345,16 +343,13 @@ export default function Home() {
               {/* 2. 3-Stage Engine Flow */}
               <EngineFlowSection />
 
-              {/* 3. Real vs. Hype Split Preview */}
-              <RealVsHypeSection />
-
-              {/* 4. What You'll Receive */}
+              {/* 3. What You'll Receive */}
               <div id="features" className="space-y-12 scroll-mt-24">
                 <div className="text-center space-y-3 max-w-lg mx-auto">
-                  <span className="text-[10px] font-bold tracking-widest text-slate-400 uppercase font-display block">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#D8C78E] block">
                     Venture Intelligence Report
                   </span>
-                  <h2 className="text-2xl md:text-3xl font-bold font-display text-white">
+                  <h2 className="text-2xl md:text-3xl font-bold font-display text-white tracking-tight">
                     You&apos;ll receive
                   </h2>
                   <p className="text-sm text-slate-400 leading-relaxed font-sans">
@@ -364,65 +359,65 @@ export default function Home() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {/* Card 1 */}
-                  <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4 hover:border-[#D8C78E]/35 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8C78E]/10 flex items-center justify-center border border-[#D8C78E]/25 text-[#D8C78E]">
                       <TrendingUp className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Claim Extraction</h3>
+                    <h3 className="font-semibold font-display text-white text-base">Claim Extraction</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
                       Parses every pitch into 5–8 atomic, verifiable claims across market, competition, business model, and tech.
                     </p>
-                  </GlassCard>
+                  </div>
                   {/* Card 2 */}
-                  <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4 hover:border-[#D8C78E]/35 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8C78E]/10 flex items-center justify-center border border-[#D8C78E]/25 text-[#D8C78E]">
                       <Compass className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Live Web Citations</h3>
+                    <h3 className="font-semibold font-display text-white text-base">Live Web Citations</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
                       Retrieves real external sources via Google Search Grounding (with optional Tavily fallback) and quotes verbatim snippets.
                     </p>
-                  </GlassCard>
+                  </div>
                   {/* Card 3 */}
-                  <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4 hover:border-[#D8C78E]/35 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8C78E]/10 flex items-center justify-center border border-[#D8C78E]/25 text-[#D8C78E]">
                       <Award className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Deterministic Scoring</h3>
+                    <h3 className="font-semibold font-display text-white text-base">Deterministic Scoring</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
                       Transparent rubric weights computed in TypeScript—never guessed by an LLM—with full point-by-point breakdowns.
                     </p>
-                  </GlassCard>
+                  </div>
                   {/* Card 4 */}
-                  <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4 hover:border-[#D8C78E]/35 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8C78E]/10 flex items-center justify-center border border-[#D8C78E]/25 text-[#D8C78E]">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Risk Matrix</h3>
+                    <h3 className="font-semibold font-display text-white text-base">Risk Matrix</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
                       Identifies regulatory, execution, and market entry risks ranked by impact with practical mitigation strategies.
                     </p>
-                  </GlassCard>
+                  </div>
                   {/* Card 5 */}
-                  <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4 hover:border-[#D8C78E]/35 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8C78E]/10 flex items-center justify-center border border-[#D8C78E]/25 text-[#D8C78E]">
                       <Users className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Competitor Verification</h3>
+                    <h3 className="font-semibold font-display text-white text-base">Competitor Verification</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
                       Maps direct and indirect competitors with differentiation strategies cross-checked against live search results.
                     </p>
-                  </GlassCard>
+                  </div>
                   {/* Card 6 */}
-                  <GlassCard className="p-6 rounded-2xl" maxTilt={3} style={{ borderColor: 'rgba(56, 189, 248, 0.4)' }}>
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4 hover:border-[#D8C78E]/35 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8C78E]/10 flex items-center justify-center border border-[#D8C78E]/25 text-[#D8C78E]">
                       <DollarSign className="w-5 h-5" />
                     </div>
-                    <h3 className="font-semibold font-display text-slate-200 text-base">Pipeline Telemetry</h3>
+                    <h3 className="font-semibold font-display text-white text-base">Pipeline Telemetry</h3>
                     <p className="text-xs text-slate-400 leading-relaxed font-sans">
                       Tracks stage latencies, tokens used, estimated cost, sources retrieved, and Convex SHA-256 cache hits on every run.
                     </p>
-                  </GlassCard>
+                  </div>
                 </div>
               </div>
 

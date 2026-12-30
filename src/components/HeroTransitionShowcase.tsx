@@ -102,9 +102,9 @@ export default function HeroTransitionShowcase({
 
   return (
     <div className="relative bg-[#050507]">
-      <div ref={ref} className="relative h-[170vh] w-full">
-        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050507]">
-          <div className={`absolute inset-0 z-20 ${done ? 'pointer-events-none' : ''}`}>
+      <div ref={ref} className="relative z-20 h-[170vh] w-full pointer-events-none">
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <div className={`absolute inset-0 ${done ? 'pointer-events-none' : 'pointer-events-auto'}`}>
             {Array.from({ length: STRIP_COUNT }).map((_, i) => (
               <LouverStrip key={i} index={i} smooth={smooth} reduced={reduced} />
             ))}
@@ -117,7 +117,7 @@ export default function HeroTransitionShowcase({
           </div>
         </div>
       </div>
-      <div className="relative z-20 bg-[#050507]">{children}</div>
+      <div className="relative z-10 -mt-[100vh] bg-[#050507]">{children}</div>
     </div>
   );
 }
