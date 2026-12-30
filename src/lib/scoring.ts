@@ -43,14 +43,12 @@ export function computeDeterministicScores(
   const { claims, revenueModels, majorRisks, competitors } = input;
   const totalClaims = claims.length || 1;
 
-  // Claim support ratio across all claims
   const allSupportRatio =
     claims.length === 0
       ? 0.25
       : claims.reduce((sum, c) => sum + verdictWeight(c.verdict), 0) /
         totalClaims;
 
-  // Market-focused claim support ratio (falls back to all claims if no Market claims)
   const marketClaims = claims.filter((c) => c.category === 'Market');
   const marketSupportRatio =
     marketClaims.length === 0
@@ -58,7 +56,6 @@ export function computeDeterministicScores(
       : marketClaims.reduce((sum, c) => sum + verdictWeight(c.verdict), 0) /
         marketClaims.length;
 
-  // Traction/Tech claim support ratio (falls back to all claims if none)
   const techClaims = claims.filter((c) => c.category === 'Traction/Tech');
   const techSupportRatio =
     techClaims.length === 0
@@ -66,13 +63,11 @@ export function computeDeterministicScores(
       : techClaims.reduce((sum, c) => sum + verdictWeight(c.verdict), 0) /
         techClaims.length;
 
-  // Citation coverage: % of claims backed by a valid URL + snippet
   const citedCount = claims.filter(
     (c) => Boolean(c.sourceUrl && c.evidenceSnippet)
   ).length;
   const citationCoverage = claims.length === 0 ? 0 : citedCount / totalClaims;
 
-  // Risk penalty based on impact distribution
   const highRiskCount = majorRisks.filter((r) => r.impact === 'High').length;
   const medRiskCount = majorRisks.filter((r) => r.impact === 'Medium').length;
   const lowRiskCount = majorRisks.filter((r) => r.impact === 'Low').length;
@@ -82,7 +77,6 @@ export function computeDeterministicScores(
   );
   const riskHeadroomPoints = Math.round(((40 - riskPenalty) / 40) * 20);
 
-  // Market Potential (0-100): Base 10 + Market Support 45 + Citation Coverage 25 + Risk Headroom 20
   const marketBase = 10;
   const marketSupportPoints = Math.round(marketSupportRatio * 45);
   const marketCitationPoints = Math.round(citationCoverage * 25);
@@ -90,8 +84,7 @@ export function computeDeterministicScores(
     marketBase + marketSupportPoints + marketCitationPoints + riskHeadroomPoints
   );
 
-  // Revenue model viability distribution (High=15, Medium=9, Low=3, capped at 40)
-  // Scale down when weighted claim support ratio < 0.3 so unverified pitches can't earn high revenue points
+  // Scale revenue points down below 0.3 support so unverified pitches can't score high here
   const revenuePointsRaw = revenueModels.reduce((sum, rm) => {
     if (rm.viability === 'High') return sum + 15;
     if (rm.viability === 'Medium') return sum + 9;
@@ -102,22 +95,18 @@ export function computeDeterministicScores(
     Math.min(40, revenuePointsRaw) * revenueMultiplier
   );
 
-  // Competitor differentiation completeness (5 distinct competitors with detail = full 25)
   const validCompetitors = competitors.filter(
     (c) => c.name.trim().length > 0 && c.differentiation.trim().length >= 15
   ).length;
   const competitorPoints = Math.min(25, validCompetitors * 5);
 
-  // Traction/Tech support points (up to 25)
   const techSupportPoints = Math.round(techSupportRatio * 25);
 
-  // Scalability (0-100): Base 10 + Revenue 40 + Competitor Moat 25 + Tech Support 25
   const scalabilityBase = 10;
   const scalabilityScore = clampScore(
     scalabilityBase + revenuePoints + competitorPoints + techSupportPoints
   );
 
-  // Overall Score (0-100): 35% Market + 30% Scalability + 25% Claim Support + 10% Risk Profile
   const overallMarketWeighted = Math.round(marketPotentialScore * 0.35);
   const overallScalabilityWeighted = Math.round(scalabilityScore * 0.3);
   const overallClaimWeighted = Math.round(allSupportRatio * 25);
@@ -135,7 +124,6 @@ export function computeDeterministicScores(
   ).length;
 
   const scoreBreakdown: ScoreBreakdownItem[] = [
-    // Market breakdown
     {
       key: 'market_claim_support',
       label: 'Market Claim Support',
@@ -160,7 +148,6 @@ export function computeDeterministicScores(
       maxPoints: 20,
       rationale: `${highRiskCount} high, ${medRiskCount} medium, ${lowRiskCount} low impact risks`,
     },
-    // Scalability breakdown
     {
       key: 'scalability_revenue_viability',
       label: 'Revenue Model Viability',
@@ -185,7 +172,6 @@ export function computeDeterministicScores(
       maxPoints: 25,
       rationale: `${techClaims.length || totalClaims} claim(s) checked against evidence`,
     },
-    // Overall breakdown
     {
       key: 'overall_market',
       label: 'Market Potential (35%)',
